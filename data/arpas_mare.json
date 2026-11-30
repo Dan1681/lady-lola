@@ -2,7 +2,7 @@
   "source": "ARPAS Sardegna",
   "source_url": "https://www.sar.sardegna.it/servizi/meteo/prevmare_new.asp",
   "issued_at": "2026-11-30T08:24:40",
-  "fetched_at": "2026-11-30T16:14:26.252849+00:00",
+  "fetched_at": "2026-11-30T19:15:25.501601+00:00",
   "note": "Hx = altezza massima dell’onda, NON altezza significativa; zone marine ampie.",
   "forecasts": [
     {
