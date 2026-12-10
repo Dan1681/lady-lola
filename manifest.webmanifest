@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Lady Lola · Boat Manager",
+  "short_name": "Lady Lola",
+  "description": "Meteo marino, pianificazione e registro di bordo",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "it-IT",
+  "background_color": "#081525",
+  "theme_color": "#081525",
+  "icons": [
+    {"src":"./icons/lady-lola-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/lady-lola-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

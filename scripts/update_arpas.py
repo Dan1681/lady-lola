@@ -57,14 +57,32 @@ def extract(html):
         note='Hx = altezza massima dell’onda, NON altezza significativa; zone marine ampie.',
         forecasts=sorted(unique.values(),key=lambda x:(x['date'],x['slot'],x['zone'])))
 
+def meaningful_payload(data):
+    # A successful poll is not a new bulletin. Keep fetched_at as the
+    # time the currently published issue/payload was originally downloaded.
+    return {key: value for key, value in data.items() if key != 'fetched_at'}
+
+def save_if_changed(result, path=OUT):
+    try:
+        previous = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        previous = None
+    if isinstance(previous, dict) and meaningful_payload(previous) == meaningful_payload(result):
+        print('Bollettino invariato: nessun aggiornamento GitHub Pages necessario.')
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix('.tmp')
+    temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    temporary.replace(path)
+    return True
+
 def main():
     response = requests.get(URL,timeout=30,headers={'User-Agent':'Mozilla/5.0 (compatible; LadyLola/3.1)'})
     response.raise_for_status()
     response.encoding = response.apparent_encoding or 'utf-8'
     result = extract(response.text)
-    OUT.parent.mkdir(parents=True,exist_ok=True)
-    OUT.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print('Salvate',len(result['forecasts']),'previsioni ARPAS')
+    if save_if_changed(result):
+        print('Salvate',len(result['forecasts']),'previsioni ARPAS')
 
 if __name__ == '__main__':
     main()
