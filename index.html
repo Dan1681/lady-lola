@@ -3139,32 +3139,11 @@ window.addEventListener('ll24:forecast',event=>{
 (()=>{
 'use strict';
 const KEY='ll_fishingInventory_v25';
-const seed=[
-['Canne e combo','Caperlan 180 cm + Bauxit 6000','Caperlan / Bauxit','Canna fino a 300 g. Trecciato 0,28 mm / PE 8.0 (0,47 mm) + 3–4 m Falcon Hi-Power 100% FC 13,9 kg.','Slow jigging e piombo guardiano / fondo. Secche 30–50 m; Biastos Slow 90 g per dentici, cernie e pagri.'],
-['Canne e combo','Daiwa Sea Hunter 20 lb + mulinello da traina','Daiwa','Mulinello da traina (rotante/fisso, modello da precisare). Backing nylon + 130 m Caperlan MTX8 0,12 mm multicolor + girella con moschettone.','Traina veloce a galla 4–4,8 nodi, distanza 20–25 m; aeroplanino, polpetti, filose, Bulox Jet.'],
-['Canne e combo','Mitchell Avocet Gravel Maui 210 cm + Lineaeffe SL 600','Mitchell / Lineaeffe','Backing trecciato vecchio + Yacuma PE 8.0 multicolor 0,47 mm, 53,5 kg + girella con moschettone.','Traina costiera e lunga distanza 45–50 m, 3,2–3,8 nodi; Stylo Jointed e minnow affondanti.'],
-['Canne e combo','Daiwa Ninja + mulinello da spinning','Daiwa','Trecciato leggero / nylon + FTK 0,35 mm (o fluorocarbon leggero). Modello mulinello da precisare.','Spinning light su mangianze; casting jig e Biastos 30–40 g per alletterati e tombarelli.'],
-['Lenze e terminali','Caperlan MTX8 8X Multicolor 0,12 mm','Caperlan','PE 0.6, 9,7 kg / 21,3 lb, bobina 130 m; cambia colore ogni 10 m.','Lenza madre per traina, stima della distanza dell’esca.'],
-['Lenze e terminali','Yacuma Braid X8 PE 8.0 Multicolor 0,47 mm','Yacuma','53,52 kg / 118 lb, spola 1000 m.','Lenza madre / backing per traina e fondo.'],
-['Lenze e terminali','Falcon Hi-Power 100% Fluorocarbon','Falcon','Resistenza 13,9 kg.','Terminale pesante per slow jigging e fondo, Caperlan 180 cm.'],
-['Lenze e terminali','FTK Fluoro Coating 0,35 mm','FTK','Finale 3–5 m con asola per aggancio rapido al moschettone.','Terminale fusibile per traina e spinning.'],
-['Esche e attrattori','Aeroplanino (Bird)','','Attrattore di superficie, crea spruzzi e schiuma.','Traina veloce, 20–25 m dalla poppa.'],
-['Esche e attrattori','Stylo Jointed','','Needle snodato.','Traina lunga 3,2–3,8 nodi.'],
-['Esche e attrattori','Minnow con paletta','','Artificiale rigido affondante.','Traina a mezza colonna.'],
-['Esche e attrattori','Bulox Jet','','Artificiale rigido jet.','Traina veloce a galla.'],
-['Esche e attrattori','Biastos Slow 90 g','','Disponibile anche phosphorescent blue.','Slow jigging su secche e fondo.'],
-['Esche e attrattori','Biastos 30–40 g / casting jig','','Jig metallici leggeri.','Spinning sulle mangianze a vista.'],
-['Esche e attrattori','Octopus in silicone','','Colori arancione e giallo.','Traina.'],
-['Esche e attrattori','Piumette bianche e rosse','','Soft bait / filose.','Traina.'],
-['Esche e attrattori','Chipirons (calamaretti)','','Soft bait.','Traina.'],
-['Esche e attrattori','Filose multi-artificiali','','Più artificiali in serie.','Traina.']
-];
 const categories=['Canne e combo','Esche e attrattori','Lenze e terminali','Accessori pesca','Dotazioni barca','Altra attrezzatura'];
 const $=id=>document.getElementById(id);
 const uuid=()=>('id'+Date.now().toString(36)+Math.random().toString(36).slice(2));
-function initial(){return seed.map(([category,name,brand,details,use])=>({id:uuid(),category,name,brand,details,use,notes:'',qty:1,location:'Non specificato'}));}
 function read(){try{const raw=localStorage.getItem(KEY);if(raw!==null){const v=JSON.parse(raw);if(Array.isArray(v))return v;}}catch(e){}return null;}
-let items=read();if(items===null){items=initial();try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){alert('Memoria dispositivo non disponibile: impossibile salvare l’inventario.');}}
+let items=read()??[];
 function store(){try{localStorage.setItem(KEY,JSON.stringify(items));return true;}catch(e){alert('Salvataggio non riuscito. Controlla lo spazio disponibile sul dispositivo.');return false;}}
 function el(tag,txt,cls){const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;}
 function render(){const filter=$('ll25Filter'),current=filter.value;filter.replaceChildren();filter.append(new Option('Tutte le categorie',''));[...new Set([...categories,...items.map(i=>i.category)])].forEach(c=>filter.append(new Option(c,c)));filter.value=current;
