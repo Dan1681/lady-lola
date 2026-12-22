@@ -1,0 +1,30 @@
+/* Marine Design 5.3.1 — display modes and instruments, not safety thresholds. */
+:root{--ll54-instrument:#0a2434;--ll54-rim:#416779;--ll54-wind:#59d8e4;--ll54-gust:#f2bd66;--ll54-wave:#91b7ff;--ll54-text:#e8f4fa}
+body>header .ll54-theme{grid-column:2;grid-row:2;justify-self:end;min-height:44px;padding:5px 12px!important;font-size:12px!important;white-space:nowrap;border-color:#6298a8;background:#123d4c;color:#f4fcff}
+body>header #llHomeAlertSummary{grid-row:1!important;justify-self:end}
+body>header .ll54-theme:focus-visible{outline:2px solid #9deee7;outline-offset:3px}
+html[data-ll54-theme=day] body{background:radial-gradient(ellipse at 50% 0,#23566c 0,#0a2335 72%)!important}
+html[data-ll54-theme=day]{--ll52-border:#547c90;--ll54-rim:#5f899c}
+html[data-ll54-theme=night]{--ll52-bg:#040c14;--ll52-border:#294656;--ll54-instrument:#061622;--ll54-rim:#365564}
+html[data-ll54-theme=night] body{background:#040c14!important}
+html[data-ll54-theme=night] body>header,html[data-ll54-theme=night] #menu{background:#081722!important}
+html[data-ll54-theme=night] main>section>.card,html[data-ll54-theme=night] #home #ll470Panel,html[data-ll54-theme=night] #home .ll40-mapcard,html[data-ll54-theme=night] #home details.ll17-fold{background:#0b202e!important}
+#home .ll402-direction .ll54-compass{width:88px;height:88px;position:relative;margin:7px auto;border:1px solid var(--ll54-rim);border-radius:50%;background:radial-gradient(circle,#193a4d 0 42%,var(--ll54-instrument) 43% 65%,#34586a 66% 67%,var(--ll54-instrument) 68%);box-shadow:inset 0 0 8px #0005}
+#home .ll54-cardinal{position:absolute;font-size:10px!important;font-weight:800;line-height:1!important;color:#e5f4fb!important;z-index:1}
+.ll54-N{top:4px;left:50%;transform:translateX(-50%)}.ll54-S{bottom:4px;left:50%;transform:translateX(-50%)}.ll54-E{right:4px;top:50%;transform:translateY(-50%)}.ll54-O{left:4px;top:50%;transform:translateY(-50%)}
+.ll54-needle{position:absolute;inset:19px;transition:transform .35s ease;filter:drop-shadow(0 1px 2px #0009)}
+.ll54-needle:before,.ll54-needle:after{content:'';position:absolute;left:calc(50% - 7px);width:14px;height:50%;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--ll54-wind)}
+.ll54-needle:after{bottom:0;transform:rotate(180deg);background:#8095a3}.ll54-compass[data-available=false] .ll54-needle{display:none}
+.ll54-weather-graph{padding:13px 10px;margin:12px 0;border:1px solid var(--ll54-rim);border-radius:15px;background:var(--ll54-instrument);color:var(--ll54-text)}
+.ll54-weather-graph h3{margin:0 0 3px!important;font-size:17px!important}.ll54-weather-graph h4{font-size:13px;margin:8px 0 4px;color:#d4e7ef}.ll54-sub{font-size:11px!important;color:#bdd2dc!important;margin:5px 0!important}
+.ll54-plot{margin-top:8px}.ll54-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;border-bottom:1px solid var(--ll54-rim)}
+.ll54-hour{min-width:0;text-align:center}.ll54-track{height:104px;display:flex;align-items:flex-end;justify-content:center;gap:2px;background:repeating-linear-gradient(to top,transparent 0 24px,#83b8d014 25px 26px);border-bottom:1px solid #638699}
+.ll54-bar{width:48%;max-width:28px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;align-items:center}.ll54-bar.ll54-wave{width:74%;max-width:38px}
+.ll54-stem{width:100%;height:calc(var(--height) * .75);min-height:2px;background:var(--bar);border-radius:5px 5px 0 0;animation:ll54-rise .35s ease-out;transform-origin:bottom}.ll54-missing .ll54-stem{visibility:hidden}
+.ll54-bar-value{font-size:clamp(8px,2.1vw,12px);font-variant-numeric:tabular-nums;line-height:1.2;color:#edf7fb;white-space:nowrap}.ll54-hour-label{display:block;font-size:11px;margin:4px 0;color:#d0e4ee}
+.ll54-wind{--bar:var(--ll54-wind)}.ll54-gust{--bar:var(--ll54-gust)}.ll54-wave{--bar:var(--ll54-wave)}
+.ll54-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px}.ll54-key:before{content:'';display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--bar);border-radius:2px}
+.ll54-fuel-instrument{display:flex;justify-content:center;margin:10px auto 16px}.ll54-ring{width:154px;height:154px;border-radius:50%;padding:12px;background:conic-gradient(#21966c var(--usable),#e4a13b 0);box-shadow:0 4px 18px #0004}.ll54-ring[data-available=false]{background:#536574}.ll54-ring-center{width:100%;height:100%;border-radius:50%;display:grid;align-content:center;justify-items:center;background:var(--ll54-instrument);border:1px solid var(--ll54-rim)}.ll54-ring-center strong{font-size:34px;font-variant-numeric:tabular-nums;line-height:1.1}.ll54-ring-center small{font-size:12px;color:#c5dbe7!important}
+@keyframes ll54-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.ll54-stem{animation:none}.ll54-needle{transition:none}}
+@media(max-width:420px){body>header .ll54-theme{padding:5px 8px!important}#home .ll402-direction .ll54-compass{width:72px;height:72px}.ll54-needle{inset:16px}.ll54-weather-graph{padding:10px 6px}.ll54-track{gap:1px}.ll54-bars{gap:1px}.ll54-bar-value{font-size:9px}}
