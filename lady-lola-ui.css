@@ -1,0 +1,81 @@
+/* Lady Lola 5.2.0 — presentation only; existing marine data and safety logic stay unchanged. */
+:root{--ll52-bg:#071b29;--ll52-surface:#102d3e;--ll52-border:#36576a;--ll52-accent:#83e1df;--ll52-muted:#bdd2dc;--ll52-radius:18px}
+html{background:var(--ll52-bg)!important}
+body{background:radial-gradient(ellipse at 50% 0,#173c50 0,#071b29 65%)!important;color:#eff8fc;line-height:1.55}
+body>header{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left!important;gap:2px 14px;padding:12px max(16px,calc((100vw - 1060px)/2))!important;border-bottom:1px solid #345d70;box-shadow:none!important}
+body>header h1.ll-photo-brand{justify-content:flex-start!important;gap:10px;font-size:clamp(22px,4vw,27px)!important;margin:0!important;grid-column:1;line-height:1.2}
+body>header .ll-brand-photo{height:42px!important;width:54px!important;object-fit:cover;border-radius:10px!important}
+body>header>p:not(#llHomeAlertSummary){grid-column:1;margin:0!important;font-size:11px!important;color:#d0e1e9!important}
+body>header #llHomeAlertSummary{grid-column:2;grid-row:1/3;align-self:center;max-width:180px;margin:0!important;padding:7px 10px!important;font-size:12px!important;text-align:center;line-height:1.3}
+body>header #llHomeAlertSummary[hidden]{display:none!important}
+main{width:100%;max-width:1100px!important;padding:16px 18px calc(105px + env(safe-area-inset-bottom))!important}
+main>section>.card, #home #ll414LocationCard, #home #ll470Panel, #home .ll40-mapcard, #home details.ll17-fold{border-radius:var(--ll52-radius)!important;border:1px solid var(--ll52-border)!important;background:#102d3e!important;box-shadow:0 6px 24px #020b1333!important}
+main>section>.card{padding:18px!important;margin:0 0 14px!important}
+main h2{font-size:clamp(19px,3vw,24px)!important;letter-spacing:-.025em;line-height:1.28;margin:0 0 12px}
+main h3{line-height:1.3;letter-spacing:-.01em}
+main .muted,main .ll40-hint{color:#bfd2db!important}
+main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),main select,main textarea{border-radius:11px!important;border:1px solid #47697b!important;background:#0b2433!important;color:#f0f9fc!important;min-height:44px;font-size:16px!important;max-width:100%}
+main label{color:#d4e5ed}
+main button:not(.leaflet-marker-icon){border-radius:11px}
+main button:focus-visible,main input:focus-visible,main select:focus-visible,main summary:focus-visible,#menu button:focus-visible{outline:2px solid #9deee7!important;outline-offset:3px}
+#menu{margin:0!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;background:#071e2bf8!important;border-top:1px solid #3c6171!important;box-shadow:0 -8px 26px #0005!important;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;justify-content:center!important}
+#menu button[data-page]{flex:1 1 0!important;max-width:146px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;min-height:57px!important;padding:5px 3px!important;line-height:1.15!important;border:1px solid transparent!important;white-space:nowrap!important;background:transparent!important;color:#bed3df!important}
+#menu .ll52-nav-icon{font-size:21px;line-height:1.1;min-height:23px}
+#menu .ll52-nav-label{font-size:12px;font-weight:650}
+#menu button[data-page].active{background:#1b4858!important;border-color:#509eaa!important;color:#edffff!important}
+#home #ll414LocationCard{padding:16px!important;margin-bottom:12px!important}
+body[data-ll-home-alert] #home #ll414LocationCard{background:linear-gradient(135deg,var(--ll35-card-from),var(--ll35-card-to))!important;border-color:var(--ll35-accent)!important}
+#home #ll414LocationCard .ll40-head h2{font-size:20px!important;margin:0!important}
+#home #ll414LocationCard .ll40-tag{display:none!important}
+#home #ll414LocationCard .ll40-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#home .ll-home-timing{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px!important;margin:10px 0!important}
+#home #ll414LocationCard label{font-size:12px!important;font-weight:650;color:#d9e8ef}
+#home #ll414LocationCard select{min-height:46px!important}
+#home #llAdvisorFreshnessBox{gap:9px!important;padding:9px 0 0!important}
+#home #llAdvisorFreshness{font-size:12px!important}
+#home #llAdvisorRefresh{font-size:12px!important;min-height:42px!important}
+#home #ll470Panel{padding:16px!important;margin:0 0 14px!important}
+#home #ll470Panel>summary{font-size:18px!important;font-weight:750;color:#e5f7fb;padding:0 0 5px}
+#home #ll17Selected{margin:8px 0!important}
+#home #ll17Selected .ll17-verdict{font-size:clamp(24px,5vw,36px)!important;font-weight:850!important;line-height:1.15;padding:15px!important;border-radius:14px!important;border-left-width:5px!important;background:#ffffff0b!important}
+#home #ll17Selected .ll17-verdict[data-level="0"]{background:#123e34!important;color:#a6f1ce!important}
+#home #ll17Selected .ll17-verdict[data-level="1"]{background:#49381a!important;color:#ffdfa0!important}
+#home #ll17Selected .ll17-verdict[data-level="2"]{background:#48252d!important;color:#ffc1c4!important}
+#home #ll17Selected .ll17-verdict[data-level="3"]{background:#293e4d!important;color:#dce7ed!important}
+#home #ll17Selected .ll52-selected-time{font-size:15px!important;font-weight:700;color:#e2eef5;margin:8px 0!important}
+#home #ll17Selected select{margin:2px 0 10px!important;max-width:100%}
+#home .ll52-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+#home .ll52-metric-grid>div{border:1px solid #3b6272;background:#0a2332;border-radius:12px;padding:10px 8px;min-width:0}
+#home .ll52-metric-grid small{display:block;color:#b8d3df;font-size:11px;font-weight:650;line-height:1.15;margin-bottom:5px}
+#home .ll52-metric-grid strong{font-size:clamp(22px,4vw,31px);color:#f5fbff;font-variant-numeric:tabular-nums;line-height:1.1}
+#home .ll52-metric-grid span{font-size:12px;color:#b9d1db}
+#home .ll52-window-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+#home .ll52-window-grid>.ll17-window:only-child{grid-column:1/-1}
+#home #ll17Selected .ll17-window{background:#0b2637!important;border-radius:11px;padding:10px!important;margin:0!important;min-width:0;overflow-wrap:anywhere}
+#home #ll17Selected .ll17-window small{font-size:12px!important;line-height:1.4;margin:3px 0}
+#home #ll17Selected .ll17-window strong{font-size:14px!important;line-height:1.35;margin:5px 0;color:#e9f9ff}
+#home .ll17-strip{gap:3px!important;margin:10px 0!important}
+#home .ll17-strip span{min-width:25px!important;font-size:11px!important;padding:7px 3px!important;border-radius:5px;font-weight:700}
+#home #ll470Panel>details,#home #ll17Selected>details{background:#0a2636;border:1px solid #3b5f70;border-radius:11px;padding:10px;margin:9px 0}
+#home #ll470Panel>details summary,#home #ll17Selected>details summary{font-weight:650;cursor:pointer}
+#home .ll40-mapcard{padding:12px!important;margin:0 0 14px!important}
+#home #ll40MapHost:not(.ll483-full) #ll40Map{height:clamp(300px,42vw,460px)!important;min-height:300px!important;border-radius:13px!important}
+#home .ll40-map-actions button{min-height:44px!important}
+#home .ll52-arpas{margin-bottom:14px!important}
+#home details.ll17-fold{padding:14px!important;margin:12px 0!important}
+#home details.ll17-fold>summary{font-size:16px;font-weight:700;cursor:pointer}
+#llMorePanel .ll417-group{padding:14px!important;margin:12px 0!important;border-radius:14px!important;background:#0b2636!important}
+#llMorePanel .ll417-group h3{font-size:16px!important;color:#bce9e7!important}
+#llMorePanel .ll417-group button,#ll417BoatDetails{background:#153b4c!important;border-color:#375f72!important;min-height:48px!important}
+#meteo .ll451-date{background:#15394a;border:1px solid #528092;border-radius:13px;padding:12px!important;margin:0 0 12px!important}
+#meteo .ll451-date label{font-weight:750!important}
+#meteo .ll4218-fav-list button{min-height:42px!important}
+#ll51Fishing details{background:#0b2737!important;border-color:#3a6173!important;border-radius:14px!important;padding:13px!important}
+#ll51Fishing details>summary{font-size:16px!important;font-weight:750!important;min-height:28px}
+#ll51Fishing #ll51-solarResults>p:first-child{padding:12px!important;border-radius:11px;background:#173d49;color:#e7fafd!important;font-weight:650;line-height:1.65}
+#ll51Fishing .ll51-solarrow{padding:10px 8px;border-radius:9px;margin:5px 0;background:#112f40;border:1px solid #365a6c}
+#ll51Fishing .ll51-weekrow{padding:9px 8px;border-bottom:1px solid #365a6c}
+@media(min-width:850px){#home #ll414LocationCard .ll40-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}#home #ll470Panel{padding:21px!important}#home .ll52-metric-grid>div{padding:14px}#home #ll17Selected .ll17-window{padding:13px!important}#llMorePanel{max-width:900px!important}}
+@media(max-width:600px){main{padding:12px 10px calc(105px + env(safe-area-inset-bottom))!important}body>header{padding:10px 12px!important;gap:4px 8px}body>header #llHomeAlertSummary{max-width:113px;font-size:10px!important}main>section>.card{padding:14px!important}#home #ll414LocationCard,#home #ll470Panel{padding:13px!important}#home #ll414LocationCard .ll40-controls{grid-template-columns:1fr!important}#home #ll414LocationCard .ll40-controls label{width:100%!important}#menu .ll52-nav-label{font-size:11px}#home .ll52-window-grid{gap:7px}#home .ll52-metric-grid>div{padding:9px 6px}}
+@media(max-width:350px){#home .ll52-window-grid{grid-template-columns:1fr}#home .ll-home-timing{grid-template-columns:1fr}#menu .ll52-nav-label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#menu button,main button{transition:none!important}}
