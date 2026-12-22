@@ -1,0 +1,66 @@
+/* Lady Lola 5.3.2 — responsive dashboard; no forecast or navigation calculation changes. */
+#home #ll53-dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:'controls' 'advisor' 'map' 'arpas';gap:12px;align-items:start}
+#home #ll53-dashboard>#ll414LocationCard{grid-area:controls}
+#home #ll53-dashboard>#ll470Panel{grid-area:advisor}
+#home #ll53-dashboard>.ll40-mapcard{grid-area:map;margin:0!important;min-width:0}
+#home #ll53-dashboard>.ll52-arpas{grid-area:arpas;margin:0!important;min-width:0}
+#home #ll53-dashboard>.ll52-arpas #ll44Status{overflow-wrap:anywhere}
+#home #ll53-dashboard .ll40-layout{min-width:0}
+#home .ll40-layout>.ll17-fold{max-width:none!important;width:100%!important;margin:0!important}
+#home #ll470Panel #ll17Selected .ll17-verdict{font-size:clamp(20px,2.4vw,27px)!important;line-height:1.2;padding:10px 12px!important;overflow-wrap:anywhere}
+#home #ll470Panel #ll17Selected>*{min-width:0}
+#home #ll470Panel #ll17Selected .ll17-strip{max-width:100%;margin:7px 0!important}
+#home #ll470Panel #ll17Selected .ll17-strip span{min-width:20px!important;padding-inline:1px!important}
+#home #ll470Panel p{line-height:1.43}
+#home #ll470Panel>p{margin:8px 0!important}
+#home #ll470Panel>details{margin-top:7px!important}
+#home #ll470Panel>details>summary{padding-block:8px!important}
+#home #ll414LocationCard .ll-home-timing{grid-template-columns:minmax(0,1.65fr) minmax(0,.8fr)!important}
+#home #ll414LocationCard #ll17Day,#home #ll414LocationCard #ll470Duration{font-size:14px!important;padding-inline:8px!important}
+#home .ll40-mapcard .ll40-map-actions button{min-width:0;white-space:normal}
+#home .ll40-mapcard #ll483Tools>button{min-width:0;white-space:normal}
+@media(min-width:1000px){
+ main{max-width:1480px!important;padding:18px 26px calc(38px + env(safe-area-inset-bottom))!important}
+ body>header{max-width:none;padding:12px max(26px,calc((100vw - 1428px)/2))!important;grid-template-columns:minmax(0,1fr) auto auto!important;gap:3px 14px!important}
+ body>header h1.ll-photo-brand{grid-column:1;grid-row:1}
+ body>header>p:not(#llHomeAlertSummary){grid-column:1;grid-row:2}
+ body>header #llHomeAlertSummary{grid-column:2;grid-row:1/3!important;max-width:230px!important}
+ body>header .ll54-theme{grid-column:3!important;grid-row:1/3!important}
+ #menu{position:sticky!important;top:0!important;bottom:auto!important;z-index:1000!important;box-shadow:0 3px 12px #0004!important;padding:6px 26px!important;gap:8px!important;justify-content:center!important}
+ #menu button[data-page]{max-width:180px!important;min-height:44px!important;flex-direction:row!important;gap:8px!important;font-size:14px!important}
+ #menu .ll52-nav-icon{font-size:18px!important;min-height:0!important}
+ #menu .ll52-nav-label{font-size:14px!important}
+ #home #ll53-dashboard{grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);grid-template-areas:'controls controls' 'advisor map' 'arpas arpas';gap:14px}
+ #home #ll414LocationCard{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(190px,.75fr);gap:6px 16px!important;padding:14px 18px!important;align-items:center}
+ #home #ll414LocationCard>.ll40-head{grid-column:1/3;grid-row:1;margin:0!important}
+ #home #ll414LocationCard>.ll40-controls{grid-column:1;grid-row:2;margin:0!important}
+ #home #ll414LocationCard>.ll-home-timing{grid-column:2;grid-row:2;margin:0!important}
+ #home #ll414LocationCard>#ll40AreaInfo{grid-column:1/3;grid-row:3;margin:0!important}
+ #home #ll414LocationCard>#llAdvisorFreshnessBox{grid-column:3;grid-row:2/4;border:0!important;padding:0!important;margin:0!important;gap:5px!important;align-content:center}
+ #home #ll414LocationCard>#llAdvisorFreshnessBox>button{width:100%!important;min-height:40px!important;margin:0!important}
+ #home #ll414LocationCard>.ll37-fuel-shortcut{grid-column:3;grid-row:1;margin:0!important;width:100%!important;min-height:34px!important;padding:5px 8px!important;font-size:12px!important}
+ #home #ll414LocationCard label{margin:0!important;min-width:0}
+ #home #ll414LocationCard select{min-height:44px!important;margin-top:3px!important}
+ #home #ll40MapHost:not(.ll483-full) #ll40Map{height:clamp(310px,38vh,450px)!important;min-height:310px!important}
+ #home #ll53-dashboard>.ll40-mapcard{padding:14px!important}
+ #home #ll470Panel{padding:14px!important}
+ #home #ll470Panel #ll17Selected .ll17-window{padding:7px 9px!important;margin:4px 0!important}
+ #home .ll40-layout>.ll17-fold{width:100%!important;max-width:none!important}
+ #fishing #ll51Fishing{max-width:none!important}
+ #fishing #ll51Fishing .ll53-fish-panel{max-width:1100px;margin:0 auto}
+}
+@media(max-width:599px){
+ main{padding:10px 10px calc(96px + env(safe-area-inset-bottom))!important}
+ #home #ll414LocationCard,#home #ll470Panel,#home #ll53-dashboard>.ll40-mapcard,#home #ll53-dashboard>.ll52-arpas{padding:12px!important;border-radius:15px!important}
+ #home #ll414LocationCard #ll17Day,#home #ll414LocationCard #ll470Duration{font-size:16px!important}
+ #home #ll414LocationCard .ll-home-timing{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+ #home #ll470Panel #ll17Selected .ll17-verdict{font-size:21px!important}
+ #home #ll470Panel .ll52-window-grid{gap:6px!important}
+ #home #ll470Panel .ll52-window-grid .ll17-window{min-width:0;overflow-wrap:anywhere}
+ #home #ll40MapHost:not(.ll483-full) #ll40Map{height:320px!important;min-height:320px!important}
+ #home #ll483Tools>button{font-size:12px!important;padding:6px!important}
+ #home #ll53-dashboard>.ll52-arpas a{overflow-wrap:anywhere}
+ #fishing #ll51Fishing .ll53-fish-head{flex-wrap:wrap}
+ #fishing #ll51Fishing .ll53-fish-head button{min-height:44px!important}
+ #menu button[data-page]{min-height:52px!important}
+}
