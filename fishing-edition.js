@@ -1,4 +1,4 @@
-/* Lady Lola 5.1.0 · Fishing Edition. All catch data stays on this device. */
+/* Lady Lola 5.1.1 · Fishing Edition. All catch data stays on this device. */
 (function(root){
 'use strict';
 const KEY='ll_fishing_catches_v1', MAX_PHOTO=160000, MAX_RECORDS=1500;
@@ -20,6 +20,14 @@ function localMidnight(d){
   for(let n=-3;n<=1;n++){const t=guess+n*3600000;if(day(new Date(t))===d&&time(new Date(t))==='00:00')return t;}
   throw Error('Data non disponibile');
 }
+function solarTimes(sun,d,lat,lon){
+ if(!sun||!dateOK(d)||!coord(lat,lon))throw Error('Data o posizione non valida');
+ const start=localMidnight(d),end=localMidnight(addDay(d,1));
+ const solar=sun.getTimes(new Date((start+end)/2),lat,lon);
+ if(!Number.isFinite(+solar.sunrise)||!Number.isFinite(+solar.sunset)||day(solar.sunrise)!==d||day(solar.sunset)!==d)throw Error('Orari solari non disponibili');
+ return {sunrise:solar.sunrise,sunset:solar.sunset,alba:time(solar.sunrise),tramonto:time(solar.sunset)};
+}
+function forecastDate(base,offset){const n=Number(offset);return addDay(base,Number.isInteger(n)&&n>=0&&n<=6?n:0);}
 function lunarCalendar(sun,d,lat,lon){
  if(!sun||!dateOK(d)||!coord(lat,lon)||Math.abs(lat)<30||Math.abs(lat)>65)throw Error('Calcolo non disponibile per questa posizione');
  const start=localMidnight(d),end=localMidnight(addDay(d,1)),pad=3600000,events=[];
@@ -35,7 +43,7 @@ function lunarCalendar(sun,d,lat,lon){
   const t=(lo+hi)/2,az=sun.getMoonPosition(new Date(t),lat,lon).azimuth;
   add(Math.cos(az)>0?(lat>0?'upper':'lower'):(lat>0?'lower':'upper'),t);
  }
- const noon=new Date((start+end)/2),illum=sun.getMoonIllumination(noon),solar=sun.getTimes(noon,lat,lon);
+ const noon=new Date((start+end)/2),illum=sun.getMoonIllumination(noon),solar=solarTimes(sun,d,lat,lon);
  return {events:events.sort((a,b)=>a.center-b.center),illum:illum.fraction,phase:illum.phase, sunrise:solar.sunrise,sunset:solar.sunset,start,end};
 }
 const season=d=>['Inverno','Primavera','Estate','Autunno'][Math.floor((Number(d.slice(5,7))%12)/3)];
@@ -43,7 +51,7 @@ function summarize(records){
  const rank=fn=>{const counts=new Map();for(const r of records){const k=fn(r);if(k)counts.set(k,(counts.get(k)||0)+1);}return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'));};
  return {count:records.length,weight:records.reduce((s,r)=>s+(r.weight||0),0),weighed:records.filter(r=>r.weight!==null).length,release:records.filter(r=>r.outcome==='Rilasciato').length,technique:rank(r=>r.technique),species:rank(r=>r.species),lure:rank(r=>r.lure),spot:rank(r=>r.spot),hours:rank(r=>String(Math.floor(Number(r.time.slice(0,2))/3)*3).padStart(2,'0')+':00–'+String(Math.floor(Number(r.time.slice(0,2))/3)*3+3).padStart(2,'0')+':00'),trip:rank(r=>r.trip)};
 }
-const api={KEY,validate,lunarCalendar,summarize,season,localMidnight,addDay};
+const api={KEY,validate,lunarCalendar,solarTimes,forecastDate,summarize,season,localMidnight,addDay};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 root.llFishingEdition=Object.freeze(api);
 const $=id=>document.getElementById(id);
@@ -98,18 +106,48 @@ function init(){
  input('mapDetails').addEventListener('toggle',()=>{if(input('mapDetails').open)renderMap(filt());});
  const kinds={rise:'Minore · sorgere Luna',set:'Minore · tramonto Luna',upper:'Maggiore · transito superiore',lower:'Maggiore · transito inferiore'};
  const stamp=t=>time(new Date(t))+(day(new Date(t))!==input('solarDate').value?' ('+day(new Date(t)).slice(5)+')':'');
- function solar(){const z=selectedZone(),target=input('solarResults'),week=input('week'),d=input('solarDate').value;target.replaceChildren();week.replaceChildren();if(!z||!dateOK(d)||!root.SunCalc){target.append(el('p','Calendario non disponibile: seleziona la località meteo e una data valida.'));return;}
-  try{const c=lunarCalendar(root.SunCalc,d,z.lat,z.lon);target.append(el('p',z.name+' · Luna illuminata '+Math.round(c.illum*100)+'% · Alba '+time(c.sunrise)+' · Tramonto '+time(c.sunset)));for(const e of c.events){const line=el('div',undefined,'ll51-solarrow');line.append(el('strong',kinds[e.kind]),el('span',stamp(e.start)+' – '+stamp(e.end)));target.append(line);}
-   for(let i=0;i<7;i++){const dd=addDay(d,i),cc=lunarCalendar(root.SunCalc,dd,z.lat,z.lon);const row=el('div',undefined,'ll51-weekrow');row.append(el('strong',dd.split('-').reverse().join('/')),el('small','Luna '+Math.round(cc.illum*100)+'%'),el('span',cc.events.map(e=>(e.kind==='upper'||e.kind==='lower'?'M ':'m ')+time(new Date(e.center))+(day(new Date(e.center))===dd?'':'*')).join(' · ')));week.append(row);}
+ let homeZone=null, lastBase=day(new Date()), lastSolarKey='', followForecast=true;
+ const forecast=()=>forecastDate(day(new Date()),$('ll451FishDay')?.value??$('marineDay')?.value??0);
+ function renderHomeSolar(){
+  const z=homeZone||selectedZone(),d=forecast(),a=$('ll420Sunrise'),b=$('ll420Sunset'),place=$('ll420Place');
+  if(!a||!b)return;
+  try{const c=solarTimes(root.SunCalc,d,z?.lat,z?.lon);a.textContent=c.alba;b.textContent=c.tramonto;
+   if(place)place.textContent=z.name+' · orari locali (Italia) · '+d+' · calcolo astronomico';
+  }catch{a.textContent='—';b.textContent='—';if(place)place.textContent=(z?.name||'Località non disponibile')+' · '+d+' · orari solari non disponibili';}
+ }
+ function solar(){const z=homeZone||selectedZone(),target=input('solarResults'),week=input('week'),d=input('solarDate').value;
+ const key=[d,z?.lat,z?.lon,z?.name,!!root.SunCalc].join('|');if(key===lastSolarKey)return;lastSolarKey=key;target.replaceChildren();week.replaceChildren();if(!z||!dateOK(d)||!root.SunCalc){target.append(el('p','Calendario non disponibile: seleziona la località meteo e una data valida.'));return;}
+  try{const c=lunarCalendar(root.SunCalc,d,z.lat,z.lon);target.append(el('p',z.name+' · '+d.split('-').reverse().join('/')+' · Luna illuminata '+Math.round(c.illum*100)+'% · Alba '+time(c.sunrise)+' · Tramonto '+time(c.sunset)));for(const e of c.events){const line=el('div',undefined,'ll51-solarrow');line.append(el('strong',kinds[e.kind]),el('span',stamp(e.start)+' – '+stamp(e.end)));target.append(line);}
+   for(let i=0;i<7;i++){const dd=addDay(d,i),cc=lunarCalendar(root.SunCalc,dd,z.lat,z.lon);const row=el('div',undefined,'ll51-weekrow');row.append(el('strong',dd.split('-').reverse().join('/')),el('small','Alba '+time(cc.sunrise)+' · Tramonto '+time(cc.sunset)+' · Luna '+Math.round(cc.illum*100)+'%'),el('span',cc.events.map(e=>(e.kind==='upper'||e.kind==='lower'?'M ':'m ')+time(new Date(e.center))+(day(new Date(e.center))===dd?'':'*')).join(' · ')));week.append(row);}
   }catch{target.append(el('p','Calcolo astronomico non disponibile per la posizione selezionata.'));}
  }
- input('solarDate').value=day(new Date());input('solarDate').onchange=solar;
- $('marineZone')?.addEventListener('change',()=>setTimeout(solar,100));
- $('ll40Area')?.addEventListener('change',()=>setTimeout(solar,150));
- const observer=new MutationObserver(()=>{if($('fishing').classList.contains('active')){fillTrips(input('trip').value);solar();if(input('mapDetails').open)setTimeout(()=>renderMap(filt()),100);}});
+ const syncForecast=()=>{followForecast=true;input('solarDate').value=forecast();renderHomeSolar();solar();};
+ input('solarDate').value=forecast();
+ const changeSolarDate=()=>{followForecast=false;solar();};
+ input('solarDate').addEventListener('input',changeSolarDate);input('solarDate').addEventListener('change',changeSolarDate);
+ for(const [id,delta] of [['solarPrev',-1],['solarNext',1],['solarToday',0]]){
+  input(id)?.addEventListener('click',()=>{const d=input('solarDate').value;input('solarDate').value=delta&&dateOK(d)?addDay(d,delta):day(new Date());changeSolarDate();});
+ }
+ // Capture also synthetic, non-bubbling events from the Advisor.
+ document.addEventListener('change',e=>{
+  if(['ll17Day','marineDay','ll451FishDay'].includes(e.target.id)){
+   const v=e.target.value,f=$('ll451FishDay');
+   if(f&&f.value!==v&&/^[0-6]$/.test(v)){f.value=v;f.dispatchEvent(new Event('change',{bubbles:true}));}
+   syncForecast();
+  }else if(e.target.id==='marineZone'){const z=selectedZone();if(z)homeZone=z;renderHomeSolar();solar();}
+ });
+ // The same coordinates used by the Home forecast, including shared map points.
+ for(const type of ['ll41-weather-pending','ll41-weather','ll41-weather-unavailable','ll464-home']){
+  window.addEventListener(type,e=>{const z=e.detail;if(z&&coord(z.lat,z.lon)){homeZone=z;renderHomeSolar();solar();}});
+ }
+ function refreshClock(){const base=day(new Date());if(base!==lastBase){lastBase=base;if(followForecast)input('solarDate').value=forecast();}
+  renderHomeSolar();solar();
+ }
+ window.addEventListener('pageshow',refreshClock);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshClock();});setInterval(refreshClock,60000);
+ const observer=new MutationObserver(()=>{if($('fishing').classList.contains('active')){fillTrips(input('trip').value);refreshClock();if(input('mapDetails').open)setTimeout(()=>renderMap(filt()),100);}});
  observer.observe($('fishing'),{attributes:true,attributeFilter:['class']});
  window.addEventListener('storage',e=>{if(e.key===KEY){if(load()){reset();render();}}});
- load();reset();render();solar();
+ load();reset();render();refreshClock();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(typeof window==='undefined'?globalThis:window);

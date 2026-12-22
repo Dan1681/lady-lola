@@ -5,3 +5,11 @@ assert(f.validate([rec]));assert(!f.validate([rec,rec]));assert(!f.validate([{..
 assert.equal(f.summarize([rec]).weight,2.5);assert.equal(f.summarize([rec]).hours[0][0],'09:00–12:00');assert.equal(f.season('2026-12-22'),'Inverno');
 for(const [date,hours] of [['2026-12-22',24],['2027-03-28',23],['2027-10-31',25]]){const c=f.lunarCalendar(sun,date,39.194,9.32);assert.equal((c.end-c.start)/3600000,hours);assert(c.events.length>=3);assert(c.events.every(e=>e.end>c.start&&e.start<c.end));assert(c.events.every(e=>e.end-e.start===(['upper','lower'].includes(e.kind)?7200000:3600000)));assert(c.illum>=0&&c.illum<=1);}
 console.log('PASS: archive validation, stats, solunar, DST');
+
+const winter=f.solarTimes(sun,'2026-12-22',39.203,9.304),summer=f.solarTimes(sun,'2027-06-22',39.203,9.304),west=f.solarTimes(sun,'2026-12-22',40.559,8.316);
+assert.notEqual(winter.alba,summer.alba);
+assert.notEqual(winter.tramonto,summer.tramonto);
+assert.notEqual(winter.alba,west.alba);
+assert.equal(f.forecastDate('2026-12-31','1'),'2027-01-01');
+assert.equal(f.forecastDate('2026-12-22','6'),'2026-12-28');
+console.log('PASS: day/zone changes, solar hours, year rollover',winter.alba,winter.tramonto,summer.alba,summer.tramonto,west.alba,west.tramonto);
