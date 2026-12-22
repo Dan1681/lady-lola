@@ -1,0 +1,21 @@
+#ll51Fishing{margin-bottom:16px}
+#ll51Fishing details{border:1px solid var(--line,#294b61);border-radius:13px;padding:12px;margin:12px 0;background:#10283d}
+#ll51Fishing details>summary{cursor:pointer;font-weight:700;color:#e3faff;padding:3px 0}
+#ll51Fishing details[open]>summary{margin-bottom:12px}
+#ll51Fishing .ll51-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px 12px}
+#ll51Fishing label{display:block;color:#b8d5e0;font-size:13px;margin:5px 0}
+#ll51Fishing input,#ll51Fishing select,#ll51Fishing textarea{width:100%;margin:4px 0}
+#ll51Fishing .ll51-actions{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+#ll51Fishing .ll51-actions button{flex:1;min-width:120px}
+#ll51Fishing .ll51-entry{border:1px solid #315368;background:#112c40;border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+#ll51Fishing .ll51-entry-title{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#ll51Fishing .ll51-entry img,#ll51-preview{display:block;width:auto;max-width:100%;max-height:210px;border-radius:8px;margin:8px 0;object-fit:contain}
+#ll51Fishing [hidden]{display:none!important}
+#ll51Fishing .ll51-entry p{margin:5px 0}#ll51Fishing small{color:#b4cfdf}
+#ll51-map{height:320px;border-radius:12px;background:#1a3e52;z-index:0}
+#ll51Fishing .ll51-solarrow,#ll51Fishing .ll51-weekrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-bottom:1px solid #345365}
+#ll51Fishing .ll51-solarrow span{color:#9fe4e7;font-variant-numeric:tabular-nums}
+#ll51Fishing .ll51-stat{margin:10px 0;padding:10px;background:#15364a;border-radius:9px}
+#ll51Fishing .ll51-statline{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+#ll51Fishing .ll51-bar{height:5px;background:#68dce8;border-radius:4px;margin:3px 0 7px;max-width:100%}
+#ll51-status{color:#9fe4e7;min-height:1em}
