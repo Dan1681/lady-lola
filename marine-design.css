@@ -1,0 +1,42 @@
+/* Marine Design — 5.3.0 */
+#home #ll53-dashboard{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;margin-bottom:14px}
+#home #ll53-dashboard>#ll414LocationCard,#home #ll53-dashboard>#ll470Panel{margin:0!important;min-width:0}
+#home #ll414LocationCard .ll40-controls{grid-template-columns:1fr!important}
+#home #ll414LocationCard label[for="ll40Sector"]{display:none!important} /* same selector remains in the official ARPAS card */
+#home #ll414LocationCard #ll40AreaInfo{font-size:12px!important;margin:6px 0!important}
+#home #ll414LocationCard .ll-home-timing{margin:7px 0!important}
+#home #ll414LocationCard .ll37-fuel-shortcut{margin-top:8px!important}
+#home #ll470Panel .ll17-verdict{letter-spacing:-.02em}
+#home #ll470Panel .ll17-strip span{min-width:23px!important}
+#home #ll470Panel .ll52-window-grid{gap:8px}
+#home #ll470Panel .ll52-selected-time{font-variant-numeric:tabular-nums}
+#home #ll40MapHost:not(.ll483-full) #ll40Map{min-height:320px!important}
+#fishing #ll51Fishing{padding:18px!important}
+#ll51Fishing .ll53-fish-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+#ll51Fishing .ll53-fish-head h2{margin:0!important}
+#ll51Fishing .ll53-fish-head p{margin:3px 0 0;font-size:13px}
+#ll51Fishing .ll53-fish-head button{width:auto;margin:0;min-height:44px;font-size:13px;flex-shrink:0}
+#ll51Fishing .ll53-fish-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #406071;background:#071e2b;border-radius:15px;margin-bottom:18px;scroll-margin-top:12px}
+#ll51Fishing .ll53-fish-tabs button{min-width:0;margin:0!important;min-height:48px!important;padding:8px 4px!important;color:#c3d6e0!important;background:transparent!important;border:1px solid transparent!important;white-space:normal;font-size:14px!important;font-weight:700}
+#ll51Fishing .ll53-fish-tabs button[aria-pressed=true]{background:#215766!important;color:#efffff!important;border-color:#76c7ce!important}
+#ll51Fishing .ll53-fish-panel[hidden]{display:none!important}
+#ll51Fishing #ll420MarineFishing{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#ll51Fishing #ll420MarineFishing>.ll40-head h2{font-size:19px!important;margin:0!important}
+#ll51Fishing .ll451-date{border:1px solid #396274;border-radius:13px;padding:10px;background:#0a2332;margin:8px 0}
+#ll51Fishing #ll420Place{margin:7px 0;font-weight:650}
+#ll51Fishing #ll420MarineFishing .ll420-facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#ll51Fishing .ll420-facts>div{background:#0b2637!important;padding:12px!important;border-radius:13px!important}
+#ll51Fishing .ll420-facts strong{font-size:clamp(18px,3vw,26px)!important;font-variant-numeric:tabular-nums}
+#ll51Fishing .ll53-tide-link{min-height:42px;width:100%;margin:7px 0 0!important;padding:5px!important;font-size:12px!important}
+#ll51Fishing .ll424-time-panel{background:#0b2637;border-radius:14px;padding:12px}
+#ll51Fishing #ll424Timeline{min-height:105px}
+#ll51Fishing #ll4211Tide{padding:12px!important;margin:0 0 14px!important;border-color:#386274!important}
+#ll51Fishing .ll4211-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#ll51Fishing .ll4211-chart{min-width:0;overflow:hidden}
+#ll51Fishing .ll4211-chart svg{max-width:100%;height:auto}
+#ll51Fishing .ll53-diary-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ll51Fishing .ll53-diary-actions button{margin:0!important;min-height:44px}
+#ll51Fishing .ll53-legacy{margin-top:15px}
+#ll51Fishing .ll51-entry img{border-radius:13px;max-width:100%;object-fit:contain}
+@media(min-width:950px){#home #ll53-dashboard{grid-template-columns:minmax(275px,.72fr) minmax(0,1.28fr);gap:14px}#home #ll53-dashboard #ll414LocationCard{position:relative}#home #ll40MapHost:not(.ll483-full) #ll40Map{height:400px!important}}
+@media(max-width:600px){#fishing #ll51Fishing{padding:12px!important}#ll51Fishing .ll53-fish-head{gap:6px}#ll51Fishing .ll53-fish-head button{font-size:12px;padding:7px 8px}#ll51Fishing #ll420MarineFishing .ll420-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}#ll51Fishing .ll4211-controls{grid-template-columns:1fr}#ll51Fishing .ll53-fish-tabs button{font-size:13px!important}}

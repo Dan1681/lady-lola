@@ -145,7 +145,7 @@ function init(){
  }
  window.addEventListener('pageshow',refreshClock);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshClock();});setInterval(refreshClock,60000);
  const observer=new MutationObserver(()=>{if($('fishing').classList.contains('active')){fillTrips(input('trip').value);refreshClock();if(input('mapDetails').open)setTimeout(()=>renderMap(filt()),100);}});
- observer.observe($('fishing'),{attributes:true,attributeFilter:['class']});
+ observer.observe($('fishing'),{attributes:true,attributeFilter:['class']});window.addEventListener('ll53:fish-tab',e=>{if(e.detail==='diary'&&input('mapDetails').open)setTimeout(()=>renderMap(filt()),100);});
  window.addEventListener('storage',e=>{if(e.key===KEY){if(load()){reset();render();}}});
  load();reset();render();refreshClock();
 }
