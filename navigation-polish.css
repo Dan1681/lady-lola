@@ -1,0 +1,62 @@
+/* Lady Lola 5.3.3 — final presentation refinements only. */
+#home #ll414LocationCard .ll55-map-jump{display:none}
+#home .ll40-mapcard{scroll-margin-top:16px}
+#home .ll40-mapcard h2:focus-visible{outline:2px solid #9deee7;outline-offset:4px}
+#home #ll17Selected .ll52-metric-grid{gap:6px}
+#home #ll17Selected .ll52-metric-grid>div{min-width:0;overflow-wrap:anywhere}
+#home #ll17Selected .ll52-metric-grid strong{font-variant-numeric:tabular-nums}
+#meteo #ll429Slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#meteo #ll429Slots .ll429-slot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px;align-content:start;padding:13px;border:1px solid #406579;border-radius:14px;background:#102d3e;min-width:0}
+#meteo #ll429Slots .ll429-slot h4{grid-column:1/-1;margin:0 0 3px;padding:8px 10px;border-radius:9px;background:#1a4557;color:#e8faff;font-size:16px;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+#meteo #ll429Slots .ll429-flag{grid-column:1/-1;margin:0;line-height:1.4;overflow-wrap:anywhere}
+#meteo #ll429Slots .ll55-field{margin:0;padding:7px 8px;min-width:0;line-height:1.3;border-radius:8px;background:#0b2433;overflow-wrap:anywhere}
+#meteo #ll429Slots .ll55-field-0,#meteo #ll429Slots .ll55-field-1{grid-column:1/-1}
+#meteo #ll429Slots .ll55-label{display:block;color:#b9d1df;font-size:11px;font-weight:650;margin-bottom:3px}
+#meteo #ll429Slots .ll55-value{font-size:14px;line-height:1.4;color:#edf8fb;font-weight:700;font-variant-numeric:tabular-nums}
+#meteo #ll429Slots .ll55-field-1,#meteo #ll429Slots .ll55-field-3{border:1px solid #46798b;background:#143b4b}
+#meteo #ll429Slots .ll55-field-1 .ll55-value,#meteo #ll429Slots .ll55-field-3 .ll55-value{font-size:16px}
+html[data-ll54-theme=night] #meteo #ll429Slots .ll429-slot{background:#0b202e}
+#ll51Fishing .ll53-fish-tabs button{min-height:44px!important}
+#ll51Fishing .ll53-fish-tabs:focus-within{scroll-margin-top:12px}
+#ll51Fishing .ll420-facts strong{overflow-wrap:anywhere}
+@media(min-width:1000px){
+ #meteo #ll429Slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #home .ll40-mapcard{scroll-margin-top:75px}
+ #ll51Fishing .ll53-fish-tabs{max-width:1100px;margin:0 auto 18px}
+}
+@media(max-width:999px){
+ #home #ll414LocationCard .ll55-map-jump{display:inline-flex!important;align-items:center;justify-content:center;flex:none;min-height:44px;font-size:12px;padding:6px 10px!important;margin:0!important;white-space:nowrap}
+ #home #ll414LocationCard>.ll40-head{gap:6px}
+ #home #ll414LocationCard>.ll40-head h2{min-width:0}
+}
+@media(max-width:599px){
+ body>header{grid-template-columns:minmax(0,1fr) auto!important;gap:3px 8px!important;padding:8px 12px!important}
+ body>header h1.ll-photo-brand{grid-column:1;grid-row:1;gap:7px!important;font-size:21px!important}
+ body>header .ll-brand-photo{height:36px!important;width:46px!important}
+ body>header .ll54-theme{grid-column:2!important;grid-row:1!important;min-height:40px!important}
+ body>header>p:not(#llHomeAlertSummary){grid-column:1;grid-row:2;font-size:10px!important;line-height:1.3}
+ body>header #llHomeAlertSummary{grid-column:2!important;grid-row:2!important;max-width:125px!important;padding:4px 7px!important;font-size:10px!important;line-height:1.2}
+ #home #ll414LocationCard,#home #ll470Panel{padding:10px!important}
+ #home #ll414LocationCard .ll40-controls{margin-top:4px!important;gap:4px!important}
+ #home #ll414LocationCard .ll40-controls label{margin:0!important}
+ #home #ll414LocationCard #ll40AreaInfo{margin:4px 0!important;line-height:1.4}
+ #home #ll414LocationCard .ll-home-timing{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;gap:8px!important;margin:6px 0!important}
+ #home #ll414LocationCard .ll-home-timing select{padding-inline:7px!important}
+ #home #llAdvisorFreshnessBox{gap:5px!important;margin:7px 0 0!important;padding:7px 0 0!important}
+ #home #llAdvisorFreshness{font-size:11px!important}
+ #home #llAdvisorRefresh{font-size:11px!important;min-height:44px!important;padding:6px 9px!important}
+ #home #ll414LocationCard .ll37-fuel-shortcut{margin-top:6px!important;padding-block:6px!important;min-height:44px!important}
+ #home #ll470Panel>summary{font-size:17px!important}
+ #home #ll17Selected .ll52-selected-time{font-size:14px!important;margin:5px 0!important}
+ #home #ll17Selected .ll52-metric-grid>div{padding:7px 5px}
+ #home #ll17Selected .ll52-metric-grid strong{font-size:22px}
+ #home #ll17Selected .ll52-metric-grid small{font-size:10px}
+ #home #ll17Selected .ll52-metric-grid span{font-size:11px}
+ #meteo #ll429Slots{grid-template-columns:minmax(0,1fr);gap:10px}
+ #meteo #ll429Slots .ll429-slot{padding:10px}
+ #meteo #ll429Slots .ll429-slot h4{font-size:15px}
+ #ll51Fishing .ll53-fish-head{margin-bottom:10px}
+ #ll51Fishing .ll53-fish-tabs{margin-bottom:13px}
+ #menu{width:100%!important;max-width:100%!important}
+}
+@media(max-width:330px){#home #ll414LocationCard .ll-home-timing{grid-template-columns:1fr!important}#home #ll17Selected .ll52-metric-grid strong{font-size:19px}}
