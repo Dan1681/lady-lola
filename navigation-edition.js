@@ -49,7 +49,16 @@ function init(){
    else{const v=drift(anchor,fix,radius);state=v.state;message=(state==='alert'?'ALLARME: fuori raggio.':state==='caution'?'ATTENZIONE: possibile superamento del raggio.':'Entro il raggio impostato.')+' Distanza '+Math.round(v.d)+' m · raggio '+radius+' m.';}}
   const status=$('ll540Anchor');status.dataset.state=state;if(status.textContent!==message)text(status,message);
  }
- window.addEventListener('ll28-position',e=>{fix=e.detail;refresh();});
+ window.addEventListener('ll28-position',e=>{
+  const next=e.detail,now=Date.now();
+  // Check continuity before a new callback can conceal an expired fix.
+  if(anchor&&(!fresh(fix,now)||document.hidden))interrupted=true;
+  const usable=fresh(next,now)&&Number.isFinite(next.accuracy)&&next.accuracy>=0&&!document.hidden;
+  if(!usable){fix=null;if(anchor)interrupted=true;refresh();return;}
+  if(fix&&next.time<=fix.time){refresh();return;}
+  if(anchor&&fix&&!fresh(fix,next.time))interrupted=true;
+  fix=next;refresh();
+ });
  window.addEventListener('ll540-gps-stop',()=>{fix=null;if(anchor)interrupted=true;refresh();});
  window.addEventListener('ll540-gps-error',()=>{fix=null;if(anchor)interrupted=true;refresh();});
  document.addEventListener('visibilitychange',()=>{if(anchor&&document.hidden)interrupted=true;if(document.hidden)fix=null;refresh();});
