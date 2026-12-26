@@ -760,6 +760,19 @@ body[data-ll-home-alert] > header p{color:#f5f8fa}
 #llAdvisorFreshness[data-state="partial"],#llAdvisorFreshness[data-state="unavailable"]{font-weight:700}
 @media (max-width:350px){#llAdvisorRefresh{width:100%;flex:1 1 auto}}
 </style>
+<style id="boat-emergency-style">
+.boat-emergency { margin: 0 0 .85rem; background: #fff7f6; color: #431518; border: 1px solid #e8a4a8; border-radius: .75rem; }
+.boat-emergency > summary { cursor: pointer; min-height: 44px; padding: .65rem .9rem; color: #8a1b22; font-size: 1rem; font-weight: 750; box-sizing: border-box; }
+.boat-emergency > summary:focus-visible, .boat-emergency a:focus-visible { outline: 3px solid #8a1b22; outline-offset: 3px; }
+.boat-emergency-body { padding: .05rem .9rem .9rem; font-size: 1rem; line-height: 1.45; }
+.boat-emergency-scope { margin: .25rem 0 .6rem; font-weight: 650; }
+.boat-emergency .boat-emergency-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem; }
+.boat-emergency .boat-emergency-links a { display: flex; align-items: center; gap: .6rem; padding: .55rem .65rem; min-height: 44px; color: #fff; background: #8a1b22; border-radius: .5rem; text-decoration: none; box-sizing: border-box; line-height: 1.25; }
+.boat-emergency-links strong { font-size: 1.35rem; }
+.boat-emergency-body p { margin: .65rem 0; color: inherit; }
+.boat-emergency-sources a { color: #70161c; text-decoration: underline; }
+
+</style>
 </head>
 <body>
 <header>
@@ -777,6 +790,20 @@ body[data-ll-home-alert] > header p{color:#f5f8fa}
 </nav>
 <main>
 <section id="home" class="active">
+<details id="boat-emergency" class="boat-emergency">
+<summary><span aria-hidden="true">☎</span> Emergenze</summary>
+<div class="boat-emergency-body">
+<p class="boat-emergency-scope">Sardegna · Italia</p>
+<div class="boat-emergency-links">
+<a href="tel:112"><strong>112</strong> <span>Emergenze in mare e a terra</span></a>
+<a href="tel:1530"><strong>1530</strong> <span>Guardia Costiera · Soccorso in mare</span></a>
+</div>
+<p><strong>VHF canale 16</strong><br>Canale radio di soccorso. Se non hai segnale telefonico, usa il VHF di bordo se disponibile.</p>
+<p>Comunica posizione o ultimo punto noto, tipo di emergenza, nome della barca e quante persone sono a bordo. Non aspettare di avere le coordinate per chiedere aiuto.</p>
+<p class="boat-emergency-sources">Fonti ufficiali: <a href="https://www.regione.sardegna.it/argomenti/argomenti-speciali/112-nue-numero-di-emergenza-unico-europeo" target="_blank" rel="noopener">NUE 112</a> · <a href="https://digifema.mit.gov.it/wp-content/uploads/2025/02/RAPPORTO-FINALE-DI-INCHIESTA_ANTONIO-PADRE.pdf#page=37" target="_blank" rel="noopener">VHF 16 (MIT)</a></p>
+</div>
+</details>
+
 <div class="ll40-intro"><div><span class="ll40-eyebrow">⚓ LADY LOLA · BOAT COMPANION</span><h2>Il mare, a colpo d'occhio</h2><p>Seleziona una località o tocca la mappa: le previsioni si aggiornano automaticamente.</p></div></div>
 <div class="ll40-layout">
 <div class="card ll40-mapcard">
