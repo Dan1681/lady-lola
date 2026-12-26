@@ -772,6 +772,11 @@ body[data-ll-home-alert] > header p{color:#f5f8fa}
 .boat-emergency-body p { margin: .65rem 0; color: inherit; }
 .boat-emergency-sources a { color: #70161c; text-decoration: underline; }
 
+
+#boat-emergency-gps { margin: .8rem 0; padding-top: .65rem; border-top: 1px solid #e8a4a8; }
+#boat-emergency-gps button { min-height: 44px; margin: .15rem 0; padding: .5rem .7rem; border: 1px solid #8a1b22; color: #431518; background: #fff; border-radius: .5rem; font-size: 1rem; text-align: left; }
+#boat-emergency-gps [hidden] { display: none !important; }
+#boat-emergency-gps input { width: 100%; max-width: 22rem; padding: .45rem; color: #431518; background: #fff; border: 1px solid #a87c80; border-radius: .4rem; box-sizing: border-box; font-size: 1rem; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -800,9 +805,69 @@ body[data-ll-home-alert] > header p{color:#f5f8fa}
 </div>
 <p><strong>VHF canale 16</strong><br>Canale radio di soccorso. Se non hai segnale telefonico, usa il VHF di bordo se disponibile.</p>
 <p>Comunica posizione o ultimo punto noto, tipo di emergenza, nome della barca e quante persone sono a bordo. Non aspettare di avere le coordinate per chiedere aiuto.</p>
+
+<div id="boat-emergency-gps">
+<button type="button" class="eg-show">Mostra la mia posizione</button>
+<p class="eg-status" role="status">Non aspettare il GPS per chiamare.</p>
+<div class="eg-result" hidden>
+<input class="eg-field" type="text" readonly aria-label="Coordinate GPS" autocomplete="off">
+<p class="eg-meta"></p>
+<button type="button" class="eg-copy">Copia posizione</button>
+</div>
+</div>
 <p class="boat-emergency-sources">Fonti ufficiali: <a href="https://www.regione.sardegna.it/argomenti/argomenti-speciali/112-nue-numero-di-emergenza-unico-europeo" target="_blank" rel="noopener">NUE 112</a> · <a href="https://digifema.mit.gov.it/wp-content/uploads/2025/02/RAPPORTO-FINALE-DI-INCHIESTA_ANTONIO-PADRE.pdf#page=37" target="_blank" rel="noopener">VHF 16 (MIT)</a></p>
 </div>
 </details>
+<script id="boat-emergency-gps-script">
+(()=>{
+'use strict';
+const box=document.querySelector('#boat-emergency-gps');
+if(!box)return;
+const [show,copy,field,status]=['.eg-show','.eg-copy','.eg-field','.eg-status'].map(s=>box.querySelector(s));
+const panel=box.closest('details'), result=box.querySelector('.eg-result');
+const strings={"it": ["Mostra la mia posizione", "Copia posizione", "Coordinate GPS", "Non aspettare il GPS per chiamare.", "Ricerca della posizione…", "Posizione non disponibile. Riprova o comunica l’ultimo punto noto.", "Permesso di posizione negato. Comunica l’ultimo punto noto.", "Posizione non più recente. Tocca per aggiornare.", "Posizione copiata.", "Copia automatica non disponibile. Puoi selezionare e copiare le coordinate.", "Rilevata alle", "Precisione stimata", "Posizione approssimativa"]};
+const lang=()=>Object.hasOwn(strings,document.documentElement.lang)?document.documentElement.lang:'it';
+let fix=null, pending=false, state='idle', timer;
+const limit=60000, fresh=(stamp,max=limit)=>Number.isFinite(stamp)&&Date.now()-stamp>=-2000&&Date.now()-stamp<max;
+function render(){
+ const l=lang(), t=strings[l];
+ show.textContent=t[0]; copy.textContent=t[1]; field.setAttribute('aria-label',t[2]);
+ status.textContent=t[{idle:3,pending:4,failed:5,denied:6,stale:7,copied:8,manual:9}[state]]??'';
+ if(fix){
+  const time=new Intl.DateTimeFormat(l,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(fix.stamp);
+  field.value=fix.lat.toFixed(5)+'°, '+fix.lon.toFixed(5)+'°';
+  box.querySelector('.eg-meta').textContent=t[10]+' '+time+' · '+t[11]+' ±'+Math.ceil(fix.accuracy)+' m'+(fix.accuracy>100?' · '+t[12]:'');
+ }
+ result.hidden=!fix; if(!fix)field.value='';
+}
+function expire(){if(fix&&!fresh(fix.stamp)){fix=null; state='stale';render();}}
+function fail(code){pending=false;show.disabled=false;state=code===1?'denied':'failed';render();}
+show.addEventListener('click',()=>{
+ if(pending)return;
+ clearTimeout(timer);fix=null; state='pending';pending=true;show.disabled=true;render();
+ try{
+  navigator.geolocation.getCurrentPosition(p=>{
+   const {latitude:lat,longitude:lon,accuracy}=p.coords??{},stamp=p.timestamp;
+   if(!fresh(stamp,20000)||!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||!Number.isFinite(accuracy)||accuracy<=0){fail();return;}
+   pending=false;show.disabled=false;if(!panel.open){state='idle';render();return;}
+   fix={lat,lon,accuracy,stamp};state='ready';render();
+   timer=setTimeout(expire,Math.max(1,limit-(Date.now()-stamp)+10));
+  },e=>fail(e.code),{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+ }catch{fail();}
+});
+copy.addEventListener('click',async()=>{
+ expire(); if(!fix)return;
+ const current=fix;
+ try{await navigator.clipboard.writeText(field.value+' · '+box.querySelector('.eg-meta').textContent);if(fix===current){state='copied';render();}}
+ catch{if(fix===current){state='manual';render();field.focus();field.select();}}
+});
+panel.addEventListener('toggle',()=>{if(!panel.open&&!pending){clearTimeout(timer);fix=null;state='idle';render();}});
+document.addEventListener('visibilitychange',expire);
+window.addEventListener('pageshow',expire);
+window.addEventListener('marea-language',render);
+render();
+})();
+</script>
 
 <div class="ll40-intro"><div><span class="ll40-eyebrow">⚓ LADY LOLA · BOAT COMPANION</span><h2>Il mare, a colpo d'occhio</h2><p>Seleziona una località o tocca la mappa: le previsioni si aggiornano automaticamente.</p></div></div>
 <div class="ll40-layout">
