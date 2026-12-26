@@ -827,7 +827,7 @@ const [show,copy,field,status]=['.eg-show','.eg-copy','.eg-field','.eg-status'].
 const panel=box.closest('details'), result=box.querySelector('.eg-result');
 const strings={"it": ["Mostra la mia posizione", "Copia posizione", "Coordinate GPS", "Non aspettare il GPS per chiamare.", "Ricerca della posizione…", "Posizione non disponibile. Riprova o comunica l’ultimo punto noto.", "Permesso di posizione negato. Comunica l’ultimo punto noto.", "Posizione non più recente. Tocca per aggiornare.", "Posizione copiata.", "Copia automatica non disponibile. Puoi selezionare e copiare le coordinate.", "Rilevata alle", "Precisione stimata", "Posizione approssimativa"]};
 const lang=()=>Object.hasOwn(strings,document.documentElement.lang)?document.documentElement.lang:'it';
-let fix=null, pending=false, state='idle', timer;
+let fix=null, pending=false, state='idle', timer, requestTimer, generation=0;
 const limit=60000, fresh=(stamp,max=limit)=>Number.isFinite(stamp)&&Date.now()-stamp>=-2000&&Date.now()-stamp<max;
 function render(){
  const l=lang(), t=strings[l];
@@ -841,19 +841,28 @@ function render(){
  result.hidden=!fix; if(!fix)field.value='';
 }
 function expire(){if(fix&&!fresh(fix.stamp)){fix=null; state='stale';render();}}
-function fail(code){pending=false;show.disabled=false;state=code===1?'denied':'failed';render();}
+function invalidate(){++generation;clearTimeout(requestTimer);clearTimeout(timer);pending=false;show.disabled=false;fix=null;state='idle';render();}
+function fail(code,ticket){if(ticket!==generation||!pending)return;invalidate();state=code===1?'denied':'failed';render();}
 show.addEventListener('click',()=>{
  if(pending)return;
+ const ticket=++generation;
+ const deadline=Date.now()+15000;
  clearTimeout(timer);fix=null; state='pending';pending=true;show.disabled=true;render();
+ // The device timeout can exclude time waiting on the browser permission prompt.
+ requestTimer=setTimeout(()=>fail(undefined,ticket),15000);
  try{
   navigator.geolocation.getCurrentPosition(p=>{
+   if(ticket!==generation||!pending)return;
+   if(Date.now()>=deadline){fail(undefined,ticket);return;}
+   if(!panel.open){invalidate();return;}
+   clearTimeout(requestTimer);
    const {latitude:lat,longitude:lon,accuracy}=p.coords??{},stamp=p.timestamp;
-   if(!fresh(stamp,20000)||!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||!Number.isFinite(accuracy)||accuracy<=0){fail();return;}
-   pending=false;show.disabled=false;if(!panel.open){state='idle';render();return;}
+   if(!fresh(stamp,20000)||!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180||!Number.isFinite(accuracy)||accuracy<=0){fail(undefined,ticket);return;}
+   pending=false;show.disabled=false;
    fix={lat,lon,accuracy,stamp};state='ready';render();
    timer=setTimeout(expire,Math.max(1,limit-(Date.now()-stamp)+10));
-  },e=>fail(e.code),{enableHighAccuracy:true,maximumAge:0,timeout:12000});
- }catch{fail();}
+  },e=>fail(e.code,ticket),{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+ }catch{fail(undefined,ticket);}
 });
 copy.addEventListener('click',async()=>{
  expire(); if(!fix)return;
@@ -861,7 +870,9 @@ copy.addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(field.value+' · '+box.querySelector('.eg-meta').textContent);if(fix===current){state='copied';render();}}
  catch{if(fix===current){state='manual';render();field.focus();field.select();}}
 });
-panel.addEventListener('toggle',()=>{if(!panel.open&&!pending){clearTimeout(timer);fix=null;state='idle';render();}});
+panel.querySelector('summary').addEventListener('click',()=>{if(panel.open)invalidate();});
+panel.addEventListener('toggle',()=>{if(!panel.open)invalidate();});
+window.addEventListener('pagehide',invalidate);
 document.addEventListener('visibilitychange',expire);
 window.addEventListener('pageshow',expire);
 window.addEventListener('marea-language',render);
