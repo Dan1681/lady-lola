@@ -1006,6 +1006,14 @@ Premi Aggiorna previsioni.
 <button type="button" id="ll440Refresh">↻ Aggiorna confronto</button>
 <small>⚠️ Modelli numerici, non misure locali. I modelli possono condividere dati o assimilazioni: non sono fonti indipendenti. Questo controllo non autorizza l'uscita in mare e non sostituisce bollettini, osservazioni e valutazione del comandante.</small>
 </div>
+<details class="card" id="llGeoMet">
+ <summary>Vento da una seconda fonte · GeoMet</summary>
+ <p class="muted">Previsione del vento a 10 metri dal servizio meteorologico canadese (GDPS, griglia 15 km). Usa la località pubblica selezionata in Meteo, non il GPS o i punti di pesca.</p>
+ <button type="button" id="llGeoMetFetch">Consulta il vento GeoMet</button>
+ <p id="llGeoMetStatus" role="status" class="muted">Consulta per vedere il valore previsto e l’ora di validità.</p>
+ <p class="muted">Confronto indicativo, non una misura in porto. Non fornisce qui onde o raffiche e non modifica l’Advisor.</p>
+ <small>Data Source: Environment and Climate Change Canada · <a href="https://eccc-msc.github.io/open-data/en/licence/" target="_blank" rel="noopener">licenza dati</a></small>
+</details>
 <div class="card ll4219-arpas" id="ll4219Arpas">
 <h3>🛡️ ARPAS · Verifica meteo Sardegna</h3>
 <p class="muted">Bollettini ufficiali regionali, radar e osservazioni. I valori numerici nelle fasce di 3 ore restano previsioni Open-Meteo: non sono misure ARPAS.</p>
@@ -4961,7 +4969,7 @@ if(windy?.closest('#meteo')&&query){
  const bar=document.createElement('div');bar.className='ll463-location-top';
  const change=document.createElement('button');change.type='button';change.textContent='Cambia';
  change.setAttribute('aria-label','Cambia località meteo');
- change.addEventListener('click',()=>{query.focus({preventScroll:true});search.scrollIntoView({block:'start'});});
+
  bar.append(current,change);const top=$('ll460MeteoTop');if(top)top.append(bar);else windy.before(bar);
 }else{host.insertBefore(current,host.firstChild);}
 host.insertBefore(search,fav);const gps=document.createElement('button');gps.type='button';gps.textContent='📍 Usa posizione GPS';search.after(gps);const status=document.createElement('p');status.className='muted';status.setAttribute('role','status');gps.after(status);const explore=document.createElement('details');explore.id='ll463Explore';const summary=document.createElement('summary');summary.textContent='Esplora le coste della Sardegna';explore.append(summary);const label=sel.previousElementSibling;if(label?.tagName==='LABEL')label.remove();sel.before(explore);explore.append(sel);sel.setAttribute('aria-label','Località per area geografica');const star=$('llFavoriteButton');if(star)explore.after(star);let last='';function sync(){const z=marineZones[sel.value];if(!z)return;current.textContent='📍 Località meteo: '+z.name;if(last===sel.value)return;last=sel.value;try{localStorage.setItem('ll464_last_zone',sel.value)}catch(e){}window.ll463HomeZone?.(sel.value,z);window.ll464TideZone?.(sel.value,z);}sel.addEventListener('change',()=>{sync();if(typeof loadMarineWeather==='function')loadMarineWeather();});window.addEventListener('ll4222:zone-changed',sync);gps.onclick=()=>{if(!navigator.geolocation){status.textContent='GPS non disponibile';return;}status.textContent='Richiesta posizione…';navigator.geolocation.getCurrentPosition(p=>{const {latitude:lat,longitude:lon}=p.coords;if(lat<38.8||lat>41.4||lon<8||lon>10.1){status.textContent='Posizione fuori dall’area Sardegna';return;}window.ll463Choose?.({name:'Posizione GPS',lat,lon});status.textContent='Posizione selezionata per le previsioni, non per la navigazione.';},()=>{status.textContent='Posizione non disponibile: verifica i permessi.';},{timeout:12000});};const observer=new MutationObserver(()=>{const z=marineZones[sel.value];if(z)current.textContent='📍 Località meteo: '+z.name;});observer.observe(sel,{childList:true,subtree:true});let saved;try{saved=localStorage.getItem('ll464_last_zone')}catch(e){}if(saved&&marineZones[saved]&&[...sel.options].some(o=>o.value===saved)){sel.value=saved;sel.dispatchEvent(new Event('change',{bubbles:true}));}else sync();window.addEventListener('ll464-home',e=>{const p=e.detail;if(p.key.startsWith('shared_'))return;const match=Object.entries(marineZones).find(([k,z])=>Math.abs(z.lat-p.lat)<0.00001&&Math.abs(z.lon-p.lon)<0.00001);if(match&&[...sel.options].some(o=>o.value===match[0])){if(sel.value!==match[0]){sel.value=match[0];sel.dispatchEvent(new Event('change',{bubbles:true}));}}else window.ll463Choose?.(p);});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();</script><style id="ll470-style">#ll470Panel{margin:12px 0;padding:12px;border:1px solid #36596c;border-radius:12px}#ll470Panel summary{font-weight:700;cursor:pointer}#ll470Panel select,#ll470Panel button{margin:6px 0;width:100%}.ll470-row{padding:10px 8px;border-bottom:1px solid #36596c;font-size:13px}.ll470-row[data-level="0"]{border-left:3px solid #70cdb1}.ll470-row[data-level="1"]{border-left:3px solid #e8bd69}.ll470-row[data-level="2"]{border-left:3px solid #f08b91}</style><script id="ll470-advisor">
@@ -6196,6 +6204,93 @@ function init(){
  const expire=()=>{if(lastFetch&&Date.now()-lastFetch>=15*60000){UI.values.hidden=true;UI.values.textContent='';UI.status.textContent='Previsioni da ricaricare. Tocca Aggiorna.';lastFetch=0;}};
  document.addEventListener('visibilitychange',expire);setInterval(expire,60000);
  renderList();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script id="ll-geomet-wind">
+(()=>{'use strict';
+function init(){
+ const $=id=>document.getElementById(id),btn=$('llGeoMetFetch'),status=$('llGeoMetStatus'),zone=$('marineZone'),day=$('marineDay');
+ if(!btn||!status||!zone||!day)return;
+ const places=llAreas.flatMap(a=>a.places),layer='GDPS_15km_WindSpeed_10m';
+ const now=()=>Date.now(),hr=3600000,zoneName='Europe/Rome';
+ const ymd=new Intl.DateTimeFormat('sv-SE',{timeZone:zoneName,year:'numeric',month:'2-digit',day:'2-digit'});
+ const stamp=new Intl.DateTimeFormat('it-IT',{timeZone:zoneName,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ let controller=null,seq=0,last=null;const cached=new Map();
+ function place(){const z=marineZones[zone.value];return z&&places.find(p=>p[0]===z.name&&p[1]===z.lat&&p[2]===z.lon&&Number.isFinite(p[1])&&Number.isFinite(p[2]));}
+ function target(){
+  const t=now(),n=Number(day.value);if(!Number.isInteger(n)||n<0||n>6)return null;
+  const local=ymd.format(t);
+  if(n){const date=new Date(local+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+n);return date.getTime();}
+  const next=Math.ceil(t/(3*hr))*3*hr;return ymd.format(next)===local?next:Math.floor(t/(3*hr))*3*hr;
+ }
+ function textFor(p,row){const knots=(row.ms*1.94384449).toLocaleString('it-IT',{maximumFractionDigits:1});return p[0]+': '+knots+' kn di vento previsto per '+stamp.format(row.time)+' (ora italiana). Modello del '+stamp.format(row.run)+' (ora italiana).';}
+ function reset(){
+  ++seq;controller?.abort();last=null;const p=place();btn.disabled=!p;
+  status.textContent=p?'Consulta il vento previsto per '+p[0]+'.':'Disponibile solo per le località pubbliche preimpostate.';
+ }
+ function parse(json,time,started){
+  const f=json?.features?.[0],p=f?.properties,run=Date.parse(p?.dim_reference_time),ms=p?.value;
+  if(json?.layer!==layer||json.features.length!==1||p?.title_en!=='GDPS - Wind speed at 10m above surface [m/s]'||Date.parse(p?.time)!==time||!Number.isFinite(run)||run>started||run>time||started-run>48*hr||!Number.isFinite(ms)||ms<0||ms>100)throw Error('dato non valido');
+  return {ms,run,time,checked:now()};
+ }
+ async function load(){
+  const p=place(),time=target();if(!p||!time)return;
+  const id=++seq;controller?.abort();controller=new AbortController();const cur=controller;
+  const key=p[0]+' '+time,started=now(),existing=cached.get(key);
+  if(existing&&started>=existing.checked&&started-existing.checked<10*60000){status.textContent=textFor(p,existing);last=existing;return;}
+  btn.disabled=true;last=null;status.textContent='Caricamento da GeoMet…';
+  const timer=setTimeout(()=>cur.abort(),11000);
+  try{
+   const [,lat,lon]=p;const q=new URLSearchParams({SERVICE:'WMS',VERSION:'1.3.0',REQUEST:'GetFeatureInfo',CRS:'CRS:84',BBOX:[lon-0.2,lat-0.2,lon+0.2,lat+0.2].map(n=>n.toFixed(5)).join(','),WIDTH:101,HEIGHT:101,I:50,J:50,FORMAT:'image/png',INFO_FORMAT:'application/json',LAYERS:layer,QUERY_LAYERS:layer,TIME:new Date(time).toISOString().replace('.000Z','Z')});
+   const response=await fetch('https://geo.weather.gc.ca/geomet?'+q,{signal:cur.signal,referrerPolicy:'no-referrer'});if(!response.ok)throw Error('errore fonte');
+   const row=parse(await response.json(),time,started);if(id!==seq||cur.signal.aborted)return;
+   cached.set(key,row);if(cached.size>30)cached.delete(cached.keys().next().value);
+   last=row;status.textContent=textFor(p,row);
+  }catch{if(id===seq)status.textContent='Vento non disponibile da GeoMet per questa località e ora.';}
+  finally{clearTimeout(timer);if(id===seq)btn.disabled=!place();}
+ }
+ zone.addEventListener('change',reset);day.addEventListener('change',reset);
+ function expire(){if(last&&(now()-last.checked>=30*60000||now()-last.checked<0||last.time!==target()))reset();}
+ document.addEventListener('visibilitychange',expire);setInterval(expire,60000);
+ btn.addEventListener('click',load);reset();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<style>
+#meteo #llSimplePlaces[hidden]{display:none!important}
+#meteo .llSimpleGroup{margin:12px 0;padding:8px 12px;border:1px solid #41667b;border-radius:12px}
+#meteo .llSimpleGroup>summary,#meteo #llGeoMet>summary{cursor:pointer;font-weight:700;line-height:1.45;padding:10px 0}
+#meteo .llSimpleOfficial{margin:12px 0;font-size:.95rem}
+#meteo .llSimpleOfficial a{display:inline-flex;min-height:44px;align-items:center}
+#meteo #llSimpleSources>.card{margin-inline:0}
+</style>
+<script id="ll-meteo-simple">
+(()=>{'use strict';
+function init(){
+ const $=id=>document.getElementById(id);
+ const top=$('ll460MeteoTop'),meteo=$('meteo');
+ const picker=meteo?.querySelector('.ll460-controls'),change=top?.querySelector('.ll463-location-top button'),hourly=meteo?.querySelector('.ll429-hourly');
+ if(!top||!picker||!change||!hourly)return;
+ picker.id='llSimplePlaces';picker.hidden=true;top.append(picker);
+ change.setAttribute('aria-controls',picker.id);change.setAttribute('aria-expanded','false');
+ change.addEventListener('click',()=>{
+  picker.hidden=!picker.hidden;change.setAttribute('aria-expanded',String(!picker.hidden));change.textContent=picker.hidden?'Cambia':'Chiudi';
+  if(!picker.hidden)$('ll4224Query')?.focus({preventScroll:true});
+ });
+ function group(title,id,nodes){
+  const exp=document.createElement('details');exp.id=id;exp.className='llSimpleGroup';
+  const summary=document.createElement('summary');summary.textContent=title;exp.append(summary,...nodes.filter(Boolean));return exp;
+ }
+ const quick=document.createElement('p');quick.className='llSimpleOfficial';
+ const link=meteo.querySelector('.ll440-links a[href*="map=meteomar"]');
+ if(link){quick.append(link);hourly.after(quick);}
+ const extra=group('Grafici e mappa Windy','llSimpleCharts',[$('ll453Charts'),$('ll4220Windy')]);
+ const sources=group('Altre fonti e confronti','llSimpleSources',[$('llGeoMet'),$('ll440Compare'),$('ll4219Arpas')]);
+ const overview=meteo.querySelector('.ll460-overview');
+ (overview||quick||hourly).after(extra,sources);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
