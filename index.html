@@ -1002,7 +1002,7 @@ Premi Aggiorna previsioni.
 <p class="muted">Confronto automatico fra <strong>modelli di onde, vento e raffiche, quando disponibili</strong> tramite Open-Meteo Marine. ARPAS, Aeronautica Militare e ilMeteo.it sono fonti da consultare separatamente: non sono acquisite automaticamente.</p>
 <div id="ll440State" role="status" aria-live="polite">In attesa della località…</div>
 <div id="ll440Results"></div><div id="ll441Hours"></div><h4>💨 Vento e raffiche · confronto modelli</h4><div id="ll443State" role="status" aria-live="polite"></div><div id="ll443Results" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0"></div><div id="ll443Hours"></div>
-<div class="ll440-links"><a href="https://www.sar.sardegna.it/servizi/meteo/prevmare_new.asp" target="_blank" rel="noopener">🛡️ ARPAS · Stato del mare</a><a href="https://www.meteoam.it/" target="_blank" rel="noopener">✈️ Aeronautica Militare</a><a href="https://www.ilmeteo.it/" target="_blank" rel="noopener">🌤️ ilMeteo.it</a></div>
+<div class="ll440-links"><a href="https://www.sar.sardegna.it/servizi/meteo/prevmare_new.asp" target="_blank" rel="noopener">🛡️ ARPAS · Stato del mare</a><a href="https://www-static.meteoam.it/maps/index.html?map=meteomar" target="_blank" rel="noopener">✈️ Meteomar · bollettino per bacino</a><a href="https://www.ilmeteo.it/" target="_blank" rel="noopener">🌤️ ilMeteo.it</a></div>
 <button type="button" id="ll440Refresh">↻ Aggiorna confronto</button>
 <small>⚠️ Modelli numerici, non misure locali. I modelli possono condividere dati o assimilazioni: non sono fonti indipendenti. Questo controllo non autorizza l'uscita in mare e non sostituisce bollettini, osservazioni e valutazione del comandante.</small>
 </div>
@@ -1365,7 +1365,22 @@ Premi Aggiorna previsioni.
   <button type="button" data-fish-tab="tides" aria-controls="ll53-fish-tides" aria-pressed="false">Maree</button>
   <button type="button" data-fish-tab="diary" aria-controls="ll53-fish-diary" aria-pressed="false">Diario</button>
  </div>
- <div id="ll53-fish-forecast" class="ll53-fish-panel"><div class="ll420-card" id="ll420MarineFishing">
+ <div id="ll53-fish-forecast" class="ll53-fish-panel"><div class="ll420-card" id="llSpotCard">
+ <div class="ll40-head"><h2>I miei spot</h2><span class="ll40-tag">Privati su questo dispositivo</span></div>
+ <label for="llSpotSelect">Punto di pesca salvato</label><select id="llSpotSelect"></select>
+ <a href="#gpsmap" id="llSpotManage">Gestisci i punti in GPS e mappa</a>
+ <div id="llSpotDetails" hidden>
+  <p id="llSpotRef" class="muted"></p>
+  <label for="llSpotTechnique">Tecnica e artificiali</label>
+  <select id="llSpotTechnique"><option value="spinning">Spinning</option><option value="traina">Traina</option><option value="eging">Eging</option></select>
+  <p id="llSpotTip"></p>
+  <button type="button" id="llSpotRefresh">Aggiorna meteo della zona</button>
+  <p id="llSpotStatus" class="muted" role="status"></p>
+  <p id="llSpotValues" hidden></p>
+  <small>Stima Open-Meteo per una località pubblica vicina, non per il punto esatto. Non è un verdetto di uscita.</small>
+ </div>
+</div>
+<div class="ll420-card" id="ll420MarineFishing">
 <div class="ll40-head"><h2>Attività di pesca</h2><span class="ll40-tag">Previsioni orientative</span></div>
 <div class="ll451-date"><label for="ll451FishDay">Giorno delle previsioni pesca</label><select id="ll451FishDay"><option value="0">Oggi</option><option value="1">Domani</option><option value="2">Dopodomani</option><option value="3">Giorno +3</option><option value="4">Giorno +4</option><option value="5">Giorno +5</option><option value="6">Giorno +6</option></select></div><p class="ll40-hint" id="ll420Place">Seleziona una località per aggiornare le informazioni.</p>
 
@@ -4526,7 +4541,7 @@ async function render(){
  const a=new URLSearchParams({...base,wind_speed_unit:'kn',hourly:'temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability,precipitation,weather_code,visibility'});
  const b=new URLSearchParams({...base,hourly:'wave_height,wave_direction'});
  try{
-  const [wr,mr]=await Promise.all([fetch('https://api.open-meteo.com/v1/forecast?'+a),fetch('https://marine-api.open-meteo.com/v1/marine?'+b)]);
+  const [wr,mr]=await Promise.all([fetch('https://api.open-meteo.com/v1/forecast?'+a,{cache:'no-store'}),fetch('https://marine-api.open-meteo.com/v1/marine?'+b,{cache:'no-store'})]);
   if(!wr.ok||!mr.ok)throw Error('Servizio non disponibile');
   const [w,m]=await Promise.all([wr.json(),mr.json()]);if(token!==request)return;
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -4580,7 +4595,8 @@ async function render(){
    ];
    for(const [idx,line] of lines.entries()){const p=document.createElement('p');p.className='ll55-field ll55-field-'+idx;const split=line.indexOf(': ');if(split<0){p.textContent=line;}else{const label=document.createElement('span'),value=document.createElement('strong');label.className='ll55-label';value.className='ll55-value';label.textContent=line.slice(0,split+1)+' ';value.textContent=line.slice(split+2);p.append(label,value);}card.append(p)}output.append(card);
   }
-  status.textContent='Previsioni '+dayKey+' · '+(zoneKey||'zona')+' · aggiornate al caricamento. Fonte: Open-Meteo Forecast e Marine.';
+  const checked=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date());
+  status.textContent='Previsioni '+dayKey+' · '+zone.name+' · Consultate '+checked+' (ora italiana). Fonte: Open-Meteo Forecast e Marine.';
  }catch(e){if(token===request){status.textContent='Impossibile caricare le fasce: '+e.message;const chart=el('ll453Charts');if(chart){chart.replaceChildren();const title=document.createElement('h3');title.textContent='Andamento meteo · 24 ore';const msg=document.createElement('p');msg.textContent='Grafici non disponibili: '+e.message;chart.append(title,msg);}}}
 }
 function init(){for(const id of ['marineZone','marineDay'])el(id)?.addEventListener('change',render);el('marineRefresh')?.addEventListener('click',render);render()}
@@ -6121,4 +6137,67 @@ refresh();try{const n=sessionStorage.getItem('ll38_restore_notice');if(n!==null)
 <link rel="stylesheet" href="./navigation-polish.css?v=5.3.3">
 <link rel="stylesheet" href="./navigation-edition.css?v=5.4.0">
 <script src="./navigation-edition.js?v=5.4.0"></script>
+<script id="ll-spot-card">
+(()=>{'use strict';
+function init(){
+ const $=id=>document.getElementById(id);
+ const sel=$('llSpotSelect');if(!sel)return;
+ const UI={box:$('llSpotDetails'),ref:$('llSpotRef'),tech:$('llSpotTechnique'),tip:$('llSpotTip'),refresh:$('llSpotRefresh'),status:$('llSpotStatus'),values:$('llSpotValues')};
+ const publicPlaces=llAreas.flatMap(a=>a.places.map(([name,lat,lon])=>({name,lat,lon})));
+ const tips={spinning:'Prova un minnow sottile per sondare gli strati superficiali. Se le prede cacciano a galla, prova un WTD.',traina:'Per la traina costiera, parti con un minnow a profondità nota; prova un octopus se vuoi lavorare più vicino alla superficie.',eging:'Per le seppie prova una totanara a discesa lenta vicino al fondo; per i calamari alterna pause e recuperi negli strati più alti.'};
+ const hour=3600000, dateTime=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ let spots=[],generation=0,controller=null,lastFetch=0;
+ const round=(n,d=0)=>n.toLocaleString('it-IT',{maximumFractionDigits:d});
+ function nearest(p){
+  const rad=Math.PI/180;
+  const distance=q=>{const x=Math.sin((p.lat-q.lat)*rad/2)**2+Math.cos(p.lat*rad)*Math.cos(q.lat*rad)*Math.sin((p.lon-q.lon)*rad/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,x)));};
+  return publicPlaces.map(z=>({...z,km:distance(z)})).reduce((a,b)=>a.km<=b.km?a:b);
+ }
+ function read(){
+  try{return (window.ll540POI?.snapshot()||[]).filter(p=>p.category==='pesca'&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180);}catch{return [];}
+ }
+ function renderList(){
+  const old=spots[Number(sel.value)-1]?.id;spots=read();sel.replaceChildren(new Option(spots.length?'Scegli uno spot':'Nessuno spot salvato',''));
+  spots.forEach((p,i)=>sel.add(new Option(p.name,String(i+1))));
+  const match=spots.findIndex(p=>old===p.id);sel.value=match<0?'':String(match+1);draw();
+ }
+ function draw(){
+  generation++;controller?.abort();lastFetch=0;UI.values.hidden=true;UI.values.textContent='';
+  const p=spots[Number(sel.value)-1];UI.box.hidden=!p;if(!p)return;
+  const q=nearest(p);UI.ref.textContent=[p.depth!=null?'Fondale annotato: '+round(p.depth,1)+' m':null,q.km>40?'Nessuna località meteo di riferimento entro 40 km':'Meteo indicativo: '+q.name+' (circa '+round(q.km)+' km dallo spot)'].filter(Boolean).join(' · ');
+  UI.refresh.disabled=q.km>40;
+  UI.status.textContent=q.km>40?'Meteo della zona non disponibile.':'Tocca Aggiorna per consultare le previsioni della zona.';
+ }
+ async function load(){
+  const p=spots[Number(sel.value)-1];if(!p)return;const q=nearest(p);if(q.km>40)return;
+  const gen=++generation;controller?.abort();controller=new AbortController();const cur=controller;
+  const timeout=setTimeout(()=>cur.abort(),12000);lastFetch=0;UI.values.textContent='';UI.values.hidden=true;
+  UI.refresh.disabled=true;UI.status.textContent='Caricamento previsioni per '+q.name+'…';
+  const base={latitude:q.lat,longitude:q.lon,timezone:'GMT',timeformat:'unixtime',forecast_days:2};
+  const get=async (url,params)=>{const r=await fetch(url+'?'+new URLSearchParams({...base,...params}),{signal:cur.signal,cache:'no-store'});if(!r.ok)throw Error();return r.json();};
+  try{
+   const [w,m]=await Promise.allSettled([get('https://api.open-meteo.com/v1/forecast',{hourly:'wind_speed_10m,wind_gusts_10m',wind_speed_unit:'kn'}),get('https://marine-api.open-meteo.com/v1/marine',{hourly:'wave_height',cell_selection:'sea'})]);
+   if(gen!==generation)return;
+   const start=Math.floor(Date.now()/hour)*hour+hour,times=[start,start+hour,start+2*hour].map(v=>v/1000);
+   const max=(src,key,unit)=>{const d=src.value;if(d?.hourly_units?.[key]!==unit||!Array.isArray(d?.hourly?.time))return null;const arr=times.map(t=>d.hourly[key]?.[d.hourly.time.indexOf(t)]);return arr.every(n=>Number.isFinite(n)&&n>=0)?Math.max(...arr):null;};
+   const vals=[max(w,'wind_speed_10m','kn'),max(w,'wind_gusts_10m','kn'),max(m,'wave_height','m')];
+   if(vals.every(v=>v===null)){UI.status.textContent='Dati non disponibili per le prossime ore. Riprova.';return;}
+   const value=(v,d,u)=>v===null?'non disponibile':round(v,d)+' '+u;
+   UI.values.textContent='Vento '+value(vals[0],1,'kn')+' · Raffiche '+value(vals[1],1,'kn')+' · Onde Hs '+value(vals[2],2,'m');
+   UI.values.hidden=false;lastFetch=Date.now();
+   UI.status.textContent=(vals.includes(null)?'Dati parziali · ':'')+'Massimi previsti: '+dateTime.format(start)+' – '+dateTime.format(start+3*hour)+' · consultati alle '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(lastFetch)+'.';
+  }catch{if(gen===generation)UI.status.textContent='Meteo non disponibile. Riprova.';}
+  finally{clearTimeout(timeout);if(gen===generation)UI.refresh.disabled=false;}
+ }
+ sel.addEventListener('change',()=>{draw();if(sel.value&&!UI.refresh.disabled)load();});UI.refresh.addEventListener('click',load);
+ UI.tech.addEventListener('change',()=>{UI.tip.textContent=tips[UI.tech.value]||'';});UI.tech.dispatchEvent(new Event('change'));
+ $('llSpotManage').addEventListener('click',e=>{const btn=document.querySelector('[data-go="gpsmap"]');if(btn){e.preventDefault();btn.click();}});
+ window.addEventListener('ll-fishing-points-updated',renderList);
+ const expire=()=>{if(lastFetch&&Date.now()-lastFetch>=15*60000){UI.values.hidden=true;UI.values.textContent='';UI.status.textContent='Previsioni da ricaricare. Tocca Aggiorna.';lastFetch=0;}};
+ document.addEventListener('visibilitychange',expire);setInterval(expire,60000);
+ renderList();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </html>
