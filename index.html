@@ -6261,6 +6261,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <style>
 #meteo #llSimplePlaces[hidden]{display:none!important}
+@media(max-width:500px){#meteo #ll4221FrameHost:not(.ll4221-expanded){height:280px}}
 #meteo .llSimpleGroup{margin:12px 0;padding:8px 12px;border:1px solid #41667b;border-radius:12px}
 #meteo .llSimpleGroup>summary,#meteo #llGeoMet>summary{cursor:pointer;font-weight:700;line-height:1.45;padding:10px 0}
 #meteo .llSimpleOfficial{margin:12px 0;font-size:.95rem}
@@ -6287,7 +6288,9 @@ function init(){
  const quick=document.createElement('p');quick.className='llSimpleOfficial';
  const link=meteo.querySelector('.ll440-links a[href*="map=meteomar"]');
  if(link){quick.append(link);hourly.after(quick);}
- const extra=group('Grafici e mappa Windy','llSimpleCharts',[$('ll453Charts'),$('ll4220Windy')]);
+ const windy=$('ll4220Windy');
+ if(windy)top.after(windy);
+ const extra=group('Grafici meteo','llSimpleCharts',[$('ll453Charts')]);
  const sources=group('Altre fonti e confronti','llSimpleSources',[$('llGeoMet'),$('ll440Compare'),$('ll4219Arpas')]);
  const overview=meteo.querySelector('.ll460-overview');
  (overview||quick||hourly).after(extra,sources);
