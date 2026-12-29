@@ -4585,23 +4585,30 @@ async function render(){
    const first=group.find(o=>o.t===times[0])?.i,code=w.hourly?.weather_code?.[first];
    const precip=take('precipitation'),visibility=take('visibility').filter(v=>v>=0);
    const card=document.createElement('article');card.className='ll429-slot';
-   const h=document.createElement('h4');h.textContent=String(start).padStart(2,'0')+':00 – '+String(start+3).padStart(2,'0')+':00';card.append(h);
+   const head=document.createElement('div');head.className='llMeteoSlotHead';
+   const h=document.createElement('h4');h.textContent=String(start).padStart(2,'0')+':00 – '+String(start+3).padStart(2,'0')+':00';
+   const forecast=document.createElement('span');forecast.textContent='Valori massimi previsti';head.append(h,forecast);card.append(head);
    if(missing.length){
     const flag=document.createElement('span');flag.className='ll429-flag';
     flag.textContent=(wind==null&&gust==null&&wave==null?'Dati essenziali assenti':'Dati parziali: '+missing.join(', '))+' · fascia non valutabile';
     card.append(flag);
    }
-   const lines=[
-    '🌤 Cielo (inizio fascia): '+(code==null?'—':codes[code]||'Codice '+code),
-    '🌬 Vento max'+(!windComplete&&wind!=null?' disponibile':'')+': '+safe(wind,1,' kn')+' · raffiche max'+(!gustComplete&&gust!=null?' disponibili':'')+': '+safe(gust,1,' kn'),
-    '🧭 Direzione vento (inizio fascia): '+safe(w.hourly?.wind_direction_10m?.[first],0,'°'),
-    '🌊 Onde Hs max'+(!waveComplete&&wave!=null?' disponibili':'')+': '+safe(wave,2,' m'),
-    '🌧 Prob. pioggia massima: '+safe(max('precipitation_probability'),0,'%'),
-    '💧 Pioggia totale prevista: '+(weatherComplete&&precip.length===times.length?safe(precip.reduce((a,b)=>a+b,0),1,' mm'):'—'),
-    '🌡 Temperatura media: '+safe(avg('temperature_2m'),1,' °C'),
-    '👁 Visibilità minima: '+(visibility.length?safe(Math.min(...visibility)/1000,1,' km'):'—')
-   ];
-   for(const [idx,line] of lines.entries()){const p=document.createElement('p');p.className='ll55-field ll55-field-'+idx;const split=line.indexOf(': ');if(split<0){p.textContent=line;}else{const label=document.createElement('span'),value=document.createElement('strong');label.className='ll55-label';value.className='ll55-value';label.textContent=line.slice(0,split+1)+' ';value.textContent=line.slice(split+2);p.append(label,value);}card.append(p)}output.append(card);
+   const measures=document.createElement('dl');measures.className='llMeteoMeasures';
+   for(const [label,val,digits,unit,complete] of [['Vento',wind,1,' kn',windComplete],['Raffiche',gust,1,' kn',gustComplete],['Onde Hs',wave,2,' m',waveComplete]]){
+    const box=document.createElement('div');box.className='llMeteoMeasure';
+    const name=document.createElement('dt'),data=document.createElement('dd');name.textContent=label;data.textContent=safe(val,digits,unit);
+    if(!complete){box.dataset.partial='';if(val!=null)data.setAttribute('aria-label',data.textContent+' (massimo tra i dati disponibili)');}
+    box.append(name,data);measures.append(box);
+   }
+   card.append(measures);
+   const secondary=document.createElement('p');secondary.className='llMeteoSecondary';
+   secondary.textContent='Inizio fascia: '+(code==null?'cielo non disponibile':codes[code]||'codice meteo '+code)+' · Direzione vento '+safe(w.hourly?.wind_direction_10m?.[first],0,'°');card.append(secondary);
+   const detail=document.createElement('details');detail.className='llMeteoDetail';
+   const toggle=document.createElement('summary');toggle.textContent='Pioggia, temperatura e visibilità';const breakdown=document.createElement('dl');
+   for(const [k,v] of [['Prob. pioggia massima',safe(max('precipitation_probability'),0,'%')],['Pioggia totale prevista',weatherComplete&&precip.length===times.length?safe(precip.reduce((a,b)=>a+b,0),1,' mm'):'—'],['Temperatura media',safe(avg('temperature_2m'),1,' °C')],['Visibilità minima',visibility.length?safe(Math.min(...visibility)/1000,1,' km'):'—']]){
+    const label=document.createElement('dt'),value=document.createElement('dd');label.textContent=k;value.textContent=v;breakdown.append(label,value);
+   }
+   detail.append(toggle,breakdown);card.append(detail);output.append(card);
   }
   const checked=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date());
   status.textContent='Previsioni '+dayKey+' · '+zone.name+' · Consultate '+checked+' (ora italiana). Fonte: Open-Meteo Forecast e Marine.';
@@ -6298,4 +6305,29 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="ll-meteo-visual">
+#meteo .ll429-hourly{padding:0!important}
+#meteo .ll429-hourly h3{margin:0 0 5px;color:#effafe;font-size:1.13rem}
+#meteo #ll429Status{border-radius:8px;padding:8px 10px;background:#0d2b3b;border-left:3px solid #61d5dc;font-size:.81rem;line-height:1.4}
+#meteo #ll429Slots{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
+#meteo .ll429-slot{display:block!important;background:linear-gradient(150deg,#123246,#0b2031);padding:12px;border-color:#416378!important}
+#meteo .llMeteoSlotHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+#meteo .llMeteoSlotHead h4{margin:0;font-size:1.04rem;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:#f5fbff}
+#meteo .llMeteoSlotHead span{color:#a7dce5;font-size:.72rem}
+#meteo .llMeteoMeasures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 8px}
+#meteo .llMeteoMeasure{background:#0b2233;border:1px solid #36566a;border-radius:8px;padding:7px 5px;min-width:0;text-align:center}
+#meteo .llMeteoMeasure dt{color:#b9dbe5;font-size:.71rem;margin:0;line-height:1.2}
+#meteo .llMeteoMeasure dd{color:#eafaff;font-size:clamp(.84rem,3.8vw,1.05rem);font-weight:750;margin:4px 0 0;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+#meteo .llMeteoMeasure:last-child dd{color:#86e6ec}
+#meteo .llMeteoMeasure[data-partial] dd{color:#ffdc91}
+#meteo .llMeteoSecondary{color:#d2e7ef;font-size:.78rem;margin:4px 0}
+#meteo .llMeteoDetail{border-top:1px solid #39576b;margin-top:8px}
+#meteo .llMeteoDetail summary{min-height:44px;display:list-item;padding:12px 0 7px;cursor:pointer;color:#a8e4ed;font-size:.82rem;font-weight:650}
+#meteo .llMeteoDetail dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:0 0 5px;font-size:.78rem}
+#meteo .llMeteoDetail dd{margin:0;font-weight:650;color:#effaff;text-align:right}
+#meteo #ll4220Windy{background:#0e293c;border-color:#416378;border-radius:14px}
+#meteo #ll4220Windy [aria-pressed="true"]{background:#174558;color:#eaffff}
+#meteo #ll4220Windy .ll4220-controls button{min-height:44px}
+#meteo :is(.llMeteoDetail>summary,.llSimpleGroup>summary,#ll4220Windy button,#ll460MeteoTop button):focus-visible{outline:2px solid #89e8ef;outline-offset:3px}
+</style>
 </html>
